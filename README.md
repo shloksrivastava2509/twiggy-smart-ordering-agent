@@ -101,6 +101,7 @@ Intents 1 to 25 of the 40 sample intents, against Genie, model `gemini-3.5-flash
 | First reply in the user's language | 2 of 25 | 25 of 25 | 25 of 25 | 25 of 25 |
 | Intents with every quoted price all-in | 24 of 25 | 25 of 25 | 25 of 25 | 25 of 25 |
 | Median response time per turn | 4.6 s | 4.9 s | 6.4 s | 4.6 s |
+| Average tool calls per task | 2.2 | 2.4 | 2.4 | 2.3 |
 | Average model requests per task | 4.4 | 4.6 | 4.6 | 4.4 |
 | Cost per task at paid prices | ₹0.62 | ₹0.66 | ₹0.72 | ₹0.68 |
 
