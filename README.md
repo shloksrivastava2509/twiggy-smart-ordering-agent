@@ -23,7 +23,8 @@ Voice uses the browser's own speech recognition, so the mic appears only where t
 ## Test logins
 
 - **MCP server and automated tests:** no login. `POST /api/eval/token` creates a fresh user and returns a bearer token: see [Connect to the MCP server](#connect-to-the-mcp-server). [docs/mcp-test.md](docs/mcp-test.md) is a 5-minute hand test.
-- **Web app:** create your own at [/signup](https://twiggy-smart-ordering-agent.vercel.app/signup). Any email address in a valid format works, such as `judge@example.com`: it is not verified and no email is sent. You are logged in at once, with your own diet, allergies and budget.
+- **Web app, ready-made login:** `demo@example.com` / `TwiggyDemo-2026` at [/login](https://twiggy-smart-ordering-agent.vercel.app/login). Vegetarian, peanut allergy, Bengaluru, budget ₹500, with one past order, so "my usual" works. It is a shared demo account: others may change its profile or cart, and its message limit is shared too.
+- **Web app, your own account (better for a longer look):** create one at [/signup](https://twiggy-smart-ordering-agent.vercel.app/signup). Any email address in a valid format works, such as `judge@example.com`: it is not verified and no email is sent. You are logged in at once, with your own diet, allergies and budget.
 
 ## Feature status
 
