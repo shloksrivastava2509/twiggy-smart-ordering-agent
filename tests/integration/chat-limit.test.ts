@@ -31,9 +31,11 @@ async function newUser() {
   const userId = await createUser(db);
   const cookie = `twiggy_session=${await createToken(db, userId, "session")}`;
   const body = JSON.stringify({ messages: [{ id: "1", role: "user", parts: [{ type: "text", text: "dosa" }] }] });
-  const send = () => POST(new NextRequest("http://localhost/api/chat", { method: "POST", headers: { cookie }, body }));
+  const post = (body: string) => POST(new NextRequest("http://localhost/api/chat", { method: "POST", headers: { cookie }, body }));
+  const send = () => post(body);
+  const say = (text: string) => post(JSON.stringify({ messages: [{ id: "1", role: "user", parts: [{ type: "text", text }] }] }));
   const setUsage = (sql: string) => db.query(`UPDATE chat_usage SET ${sql} WHERE user_id = $1`, [userId]);
-  return { send, setUsage };
+  return { send, say, setUsage };
 }
 
 describe("POST /api/chat limits", () => {
@@ -82,5 +84,21 @@ describe("POST /api/chat limits", () => {
     expect((await send()).status).toBe(200);
     expect(state.modelCalls).toBe(1);
     expect(log).toHaveBeenCalledOnce();
+  });
+});
+
+describe("POST /api/chat with a price limit it cannot read", () => {
+  it("asks for the amount in the user's language, without calling the model", async () => {
+    const { say } = await newUser();
+    const answer = await say("kuch khana hai blue moon ke andar");
+    expect(answer.status).toBe(200);
+    expect(await answer.text()).toContain("Aapka budget kitna hai?");
+    expect(state.modelCalls).toBe(0);
+  });
+
+  it("calls the model when the amount is clear", async () => {
+    const { say } = await newUser();
+    await say("kuch khana hai teen sau ke andar");
+    expect(state.modelCalls).toBe(1);
   });
 });

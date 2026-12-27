@@ -8,6 +8,7 @@ import { getDb } from "@/lib/db/client";
 import { checkChatLimit } from "@/lib/domain/chat-limit";
 import { DomainError } from "@/lib/domain/errors";
 import { createGenieStream, describeGenieError } from "@/lib/genie/agent";
+import { amountQuestion, fixedReply } from "@/lib/genie/ask-amount";
 import { messageText } from "@/lib/genie/session";
 import { errorResponse } from "@/lib/http/respond";
 import { requireSessionUser } from "@/lib/http/session";
@@ -53,6 +54,8 @@ export async function POST(req: NextRequest) {
     const userId = await requireSessionUser(db, req);
     const messages = await readChat(req);
     await checkChatLimit(db, userId); // before the model is called, which is what costs quota
+    const question = amountQuestion(messages);
+    if (question) return createUIMessageStreamResponse({ stream: fixedReply(question) });
     const result = await createGenieStream({ db, userId, messages });
     return createUIMessageStreamResponse({
       // redactToolErrors: false keeps tool error text as the model saw it; onError handles model failures.

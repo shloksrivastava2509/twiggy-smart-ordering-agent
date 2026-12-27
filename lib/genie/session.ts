@@ -15,7 +15,7 @@ import type { UIMessage } from "ai";
 import { BUDGET_MAX_INR } from "@/lib/config";
 import { knownAllergensIn, readAllergenList, spellOutListSigns } from "@/lib/domain/allergen-list";
 import { stricterDiet, type Diet } from "@/lib/domain/diet";
-import { chatWords, statedEtaLimit } from "@/lib/domain/stated-limits";
+import { chatWords, hasUnclearAmount, statedEtaLimit } from "@/lib/domain/stated-limits";
 import { parseBudget, type BudgetLimit } from "./budget-parse";
 
 export type SessionLimits = {
@@ -275,6 +275,12 @@ function nextBudget(current: BudgetLimit | null, text: string): BudgetLimit | nu
   return parseBudget(text) ?? (clearsBudget(text) ? null : current);
 }
 
+/** "300", "teen sau" or "₹300 rupees" and nothing else: the answer when Genie asks for an amount it did not catch. */
+function bareAmount(text: string): BudgetLimit | null {
+  const amounts = words(text).filter((word) => !BETWEEN_WORDS.has(word) && word !== ",");
+  return amounts.length === 1 && /^\d+$/.test(amounts[0]) ? parseBudget(`under ${amounts[0]}`) : null;
+}
+
 // ---- Delivery time ----
 
 // statedEtaLimit lives in lib/domain/stated-limits.ts, so search can use it too.
@@ -284,6 +290,7 @@ export { statedEtaLimit };
 
 export function readSessionLimits(history: readonly HistoryEntry[]): SessionLimits {
   const limits: SessionLimits = { allergens: [], diet: null, budget: null, maxEtaMinutes: null };
+  let amountWasUnclear = false;
   for (const entry of history) {
     if (entry.kind === "order_placed") {
       limits.budget = null;
@@ -292,7 +299,8 @@ export function readSessionLimits(history: readonly HistoryEntry[]): SessionLimi
     }
     limits.allergens.push(...statedAllergens(entry.text));
     limits.diet = statedDiet(entry.text) ?? limits.diet;
-    limits.budget = nextBudget(limits.budget, entry.text);
+    limits.budget = (amountWasUnclear ? bareAmount(entry.text) : null) ?? nextBudget(limits.budget, entry.text);
+    amountWasUnclear = hasUnclearAmount(entry.text);
     limits.maxEtaMinutes = statedEtaLimit(entry.text) ?? limits.maxEtaMinutes;
   }
   limits.allergens = [...new Set(limits.allergens)];

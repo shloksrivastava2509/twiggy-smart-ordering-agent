@@ -205,6 +205,27 @@ export function applyBudgetMessage(current: BudgetLimit | null, message: string)
   return parseBudget(message) ?? current;
 }
 
+/** "ke andar" and its other spellings: an amount (or a time) must come before it. */
+const WITHIN = cues([["ke andar", false], ["ke under", false], ["ke andhar", false], ["के अंदर", false], ["के अन्दर", false]]);
+/** Words that make sense before "ke andar" without a number: "budget ke andar". */
+const NOT_AN_AMOUNT = new Set(["budget", "limit", "range", "बजट", "ghar", "city", "area"]);
+
+/**
+ * True if the message sets a price limit whose number is missing: "theme song ke andar",
+ * misheard from "teen sau ke andar". Genie then asks for the amount, not ignores it.
+ */
+export function hasUnclearAmount(message: string): boolean {
+  if (parseBudget(message)) return false;
+  const tokens = tokenize(message);
+  return tokens.some((_, i) => {
+    if (!cueStartingAt(tokens, i, WITHIN)) return false;
+    let before = i - 1;
+    while (isCurrency(tokens[before])) before -= 1;
+    const word = tokens[before];
+    return word === undefined || !(word.isNumber || UNITS.has(word.text) || NOT_AN_AMOUNT.has(word.text));
+  });
+}
+
 // ---- Delivery time ----
 
 /** Lowercase words, with "," wherever the text had punctuation, so a list stops there. */

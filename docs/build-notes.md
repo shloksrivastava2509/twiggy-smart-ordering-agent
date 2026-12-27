@@ -495,3 +495,9 @@ and the genie says that the message waits. When it is sent later, its reply is n
 - **The voice sounded robotic.** A Hindi voice read every reply, English ones too. `pickVoice` (`speech.ts`) now matches the reply's language, prefers natural voices and avoids Apple's novelty ones. Gemini's speech models were tried and rejected: about 18 s to make 5 s of speech on the free tier.
 - **"teen sau" appeared as "teen jau".** `heard.ts` repairs it before the words are shown or sent. "jo" and "so" are real words, so they are repaired only before words such as "ke andar". The server also reads amounts in words now (`lib/domain/spoken-numbers.ts`): before, only the model understood "teen sau".
 - **MCP:** published schemas name one type per field (the Inspector warned about `["number", "null"]`), and opening a database connection is tried twice, after a slow network failed a call.
+
+### Second iPhone test: "teen sau" heard as "theme song"
+
+- `heard.ts` also repairs English words that sound like a Hindi number, only right before "ke andar" or "rupaye".
+- Mishearings cannot all be listed, so a limit with no readable number is now noticed in code (`hasUnclearAmount`) and Genie asks for the amount (`lib/genie/ask-amount.ts`). The next bare amount ("teen sau", "300") becomes the budget.
+- The question does not come from the model. Told in the prompt to ask, it searched anyway; with its tools taken away, it once answered nothing.
