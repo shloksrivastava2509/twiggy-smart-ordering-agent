@@ -121,7 +121,7 @@ Schema: `lib/db/schema.sql`.
 
 There is no table for chat messages.
 
-## 9. Choices and what they cost
+## 9. Trade-offs: choices and what they cost
 
 - Status from the clock, not a background job. Serverless functions cannot hold timers, and a derived status is a pure function that is easy to test. The cost: there are no real events behind a status change, only the clock. Anything that must react to a status change, such as a notification, would have to poll.
 - Server-sent events for tracking. The browser can reconnect by itself and gets the current status again. The cost: each open stream keeps a function running for up to 300 seconds (`maxDuration`), and the route looks at the database every few seconds.

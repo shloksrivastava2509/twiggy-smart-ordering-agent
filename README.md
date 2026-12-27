@@ -20,6 +20,27 @@ The examples below use the live server. For a local one, use `http://localhost:3
 
 Voice uses the browser's own speech recognition, so the mic appears only where the browser has it. See Known limits.
 
+## Test logins
+
+- **MCP server and automated tests:** no login. `POST /api/eval/token` creates a fresh user and returns a bearer token: see [Connect to the MCP server](#connect-to-the-mcp-server). [docs/mcp-test.md](docs/mcp-test.md) is a 5-minute hand test.
+- **Web app:** create your own at [/signup](https://twiggy-smart-ordering-agent.vercel.app/signup). Any email address in a valid format works, such as `judge@example.com`: it is not verified and no email is sent. You are logged in at once, with your own diet, allergies and budget.
+
+## Feature status
+
+| Feature | Status |
+|---|---|
+| M1 Sign-up, login, profile | Done |
+| M2 Commerce API: search filters, menus, carts, order lifecycle, closed restaurants | Done |
+| M3 MCP server: 8 typed tools, bearer token per user | Done; tried with MCP Inspector |
+| M4 Genie: multi-turn, one clarifying question, preview and "yes" before ordering | Done |
+| M5 Guardrails in code | Done |
+| M6 Evals on 25 sample intents | Done; not run again on the final code (see [Eval results](#eval-results)) |
+| G1 Streaming replies with a readable tool trace | Done |
+| G2 Preference memory ("your usual") | Done; covered by tests, not by the evals |
+| G3 Live order tracking (server-sent events) | Done |
+| Bonus: voice, in and out, with Hinglish | Done; tried on an iPhone, not on Android |
+| Bonus: group orders; suggestions by time or weather | Not built |
+
 ## Connect to the MCP server
 
 1. Get a test token. This creates a fresh user with the profile you send:
@@ -129,3 +150,17 @@ What went wrong, in the order we found it:
 - Allergens outside the dataset's list cannot be checked. Fish is checked by a name and cuisine rule only. Other unknown allergens give a warning in the preview.
 - An MCP client can call `place_order` after claiming the user said yes. The server cannot see the user. Genie's own checks apply only to Genie.
 - The free Gemini tier is rate limited and sometimes returns 503; the eval backs off and can resume.
+
+## AI usage log
+
+This project was built with Claude Code. AI wrote the code, tests and documents; the owner set the rules, approved the plan and the design, and tested the result.
+
+| When (2026) | What AI did | What the owner did |
+|---|---|---|
+| 23 December | Studied the brief and the dataset, drafted the plan, built the rules, API, MCP server and Genie, ran eval rounds 1 and 2 | Answered the design questions (what "under ₹300" means, default budget, cancelling, cash only), approved the plan, set up the accounts and keys |
+| 23 to 24 December | Designed and built the web app and voice, reviewed the code twice, ran eval rounds 3 and 4 | Chose the look, asked for the genie that grows out of the mic, approved the design |
+| 27 December | Fixed spoken amounts, had two independent reviewers judge the project against the rubric, fixed what they found | Tested on an iPhone and reported the robotic voice and two misheard amounts, approved the releases |
+
+- **How the AI was organised:** a lead session and nine roles (planner, developer, designer, tester, reviewer and others). The role files are in [.claude/agents](.claude/agents), the working rules in [CLAUDE.md](CLAUDE.md), and the review instructions in [.claude/skills/judge](.claude/skills/judge/SKILL.md).
+- **Models:** Claude Opus for planning, code and review, Claude Sonnet for tests and routine work. In the running app, Genie uses Gemini `gemini-3.5-flash-lite`.
+- **Where AI was wrong, and how it was caught:** a perfect first eval score hid replies in the wrong language, found by reading them. The model ignored a prompt rule about unclear amounts, so code asks now. A late fix answered "is biryani ke andar egg hai kya?" with "what is your budget?", found by an independent reviewer. More in [docs/eval-log.md](docs/eval-log.md).
