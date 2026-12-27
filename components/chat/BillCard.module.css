@@ -1,0 +1,209 @@
+/* specs/chat.md 4.2, values from genie-demo (.bill, .rows, .bigtotal, .checks). */
+
+.bill {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+/* Out of date or expired: the bill dims and the total is struck through. The reason and
+   "Get a new bill" (.actions) stay bright, because they are what the user needs now. */
+.left,
+.right > :not(.actions) {
+  transition: opacity var(--d-fast) ease-out;
+}
+
+.stale .left,
+.stale .right > :not(.actions) {
+  opacity: 0.6;
+}
+
+.stale .total {
+  text-decoration: line-through;
+  text-decoration-thickness: 0.05em; /* about 5px at 96px; the font's own line is too thin to read */
+}
+
+.left,
+.right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+  padding: var(--s6);
+}
+
+.right {
+  background: var(--surface-2);
+}
+
+.restaurant {
+  font-size: 40px;
+  line-height: 0.95;
+  overflow-wrap: break-word;
+  text-wrap: balance; /* "Dragon / Kitchen 69", not "69" alone on a line */
+}
+
+.restaurant:focus {
+  outline: none;
+}
+
+.restaurant:focus-visible {
+  outline: var(--focus);
+}
+
+.sub {
+  color: var(--muted);
+}
+
+.rows {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rows th,
+.rows td {
+  padding: 7px 0;
+  text-align: left;
+  font-weight: 400;
+  vertical-align: top;
+}
+
+.rows td {
+  padding-left: var(--s3);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.item th {
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+.quantity {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.fine {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.subtotal th,
+.subtotal td {
+  padding-top: var(--s3);
+  border-top: var(--bw) solid var(--line-strong);
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s1) var(--s4);
+  margin: 0;
+  font-size: 14.5px;
+}
+
+.meta dt {
+  color: var(--muted);
+}
+
+.meta dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+.small {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.total {
+  font-size: 80px;
+  line-height: 0.85;
+  letter-spacing: -0.01em;
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  font-size: 15px;
+}
+
+.checkIcon {
+  flex: none;
+}
+
+.checks b {
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.hint {
+  font-size: 14.5px;
+}
+
+.hint q {
+  font-weight: 600;
+}
+
+.ordered {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Two columns as soon as the board has room, so the Yes is in view without scrolling
+   (1024 × 768 too). The board is the container (ChatScreen.module.css), so its own width
+   decides, not the window's. The bill in the chat has no container and stays one column. */
+@container (min-width: 540px) {
+  .bill {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+
+  .total {
+    font-size: 72px;
+  }
+}
+
+@container (min-width: 700px) {
+  .total {
+    font-size: 96px;
+  }
+}
+
+/* Inline in the chat on phones. */
+.inline .restaurant {
+  font-size: 30px;
+}
+
+.inline .left,
+.inline .right {
+  padding: var(--s4);
+}
+
+.inline .total {
+  font-size: 72px;
+}

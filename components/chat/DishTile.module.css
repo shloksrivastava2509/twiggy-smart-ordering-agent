@@ -1,0 +1,209 @@
+/* specs/dish-tile.md 2, values from genie-demo (.tile, .t-*, .tbody). */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tiles > li {
+  display: flex;
+  min-width: 0;
+}
+
+.tile {
+  composes: enterCard from "./motion.module.css";
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: var(--s3) 14px 14px;
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.tiles > li:nth-child(2) .tile {
+  animation-delay: 50ms;
+}
+
+.tiles > li:nth-child(3) .tile {
+  animation-delay: 100ms;
+}
+
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.eyebrow {
+  display: flex;
+  gap: var(--s2);
+  min-width: 0;
+  font: 500 11.5px/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.number {
+  color: var(--text);
+}
+
+.price {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: var(--s1);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.price b {
+  font-family: var(--display);
+  font-stretch: 75%;
+  font-weight: 800;
+  font-size: 28px;
+}
+
+/* 11.5px, the smallest text size in the system (the demo has 10.5px). */
+.price small {
+  font: 500 11.5px var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.name {
+  min-width: 0;
+  font-size: 40px;
+  line-height: 0.9;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: none;
+}
+
+.inline .name {
+  font-size: 36px;
+}
+
+.name small {
+  display: inline-block;
+  margin-left: var(--s2);
+  font-family: var(--mono);
+  font-stretch: 100%;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: var(--muted);
+  vertical-align: 2px;
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.inline .body {
+  padding-top: 0;
+}
+
+.restaurant {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s1);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.eta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  white-space: nowrap;
+}
+
+.clock {
+  width: 14px;
+  height: 14px;
+  translate: 0 calc(-1 * var(--cap-shift));
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.heat {
+  display: inline-flex;
+  gap: 2px;
+  translate: 0 calc(-1 * var(--cap-shift));
+}
+
+.heat i {
+  width: 12px;
+  height: 8px;
+  border: var(--bw-strong) solid var(--text);
+  border-radius: 2px;
+}
+
+.heat i.on {
+  background: var(--text);
+}
+
+/* The card's allergen line is 14px (specs/dish-tile.md 2); the shared line is 14.5px. */
+.allergens > p {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.message {
+  font-size: 13.5px;
+  color: var(--danger);
+}
+
+.message:empty {
+  display: none;
+}
+
+.add,
+.inTray {
+  margin-top: auto;
+  width: 100%;
+}
+
+/* "In tray" keeps the condensed capitals of "Add to tray", on a 1.5px outline (system.md 2.1, Done). */
+.inTray {
+  font-family: var(--display);
+  font-stretch: 75%;
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}

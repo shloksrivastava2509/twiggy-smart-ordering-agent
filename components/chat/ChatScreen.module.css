@@ -1,0 +1,78 @@
+/* The chat screen's layout (specs/chat.md 2), values from genie-demo (.split, .chat, .board, .empty). */
+
+.split {
+  display: grid;
+  grid-template-columns: 440px minmax(0, 1fr);
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); /* the notch, sideways */
+  height: calc(100dvh - var(--header));
+  min-height: 520px;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface);
+  border-right: var(--bw) solid var(--line);
+}
+
+.board {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* A container: a card can choose its layout by the board's width (BillCard.module.css). */
+.boardInner {
+  container-type: inline-size;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s7);
+  padding: var(--s7);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  max-width: 640px;
+  margin-top: var(--s7);
+}
+
+.emptyTitle {
+  font-size: 72px;
+  line-height: 0.9;
+  text-wrap: balance;
+}
+
+.emptyText {
+  max-width: 52ch;
+  font-size: 17px;
+  color: var(--muted);
+}
+
+@media (max-width: 1240px) {
+  .split {
+    grid-template-columns: 380px minmax(0, 1fr);
+  }
+}
+
+/* Phones: one column. The page scrolls, the board is hidden and results sit in the chat. */
+@media (max-width: 900px) {
+  .split {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+
+  .chat {
+    min-height: calc(100dvh - var(--header));
+    border-right: 0;
+  }
+
+  .board {
+    display: none;
+  }
+}

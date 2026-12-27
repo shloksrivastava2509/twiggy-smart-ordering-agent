@@ -1,0 +1,111 @@
+/* The dock and composer (specs/chat.md 2, system.md 2.1 icon button), values from genie-demo (.dock, .composer, .field, .send). */
+
+.dock {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s3) var(--s6) var(--s4);
+  background: var(--surface);
+  border-top: var(--bw) solid var(--line);
+  /* While the mic grows into the genie it reaches past the screen's edge. Unclipped, that makes
+     a phone's page wider for a moment and the dock jumps. Only sideways: he stands above the dock. */
+  overflow-x: clip;
+}
+
+/* When the text box grows, the controls stay on its last line. The language is 44px high,
+   the box and Send 52px and the mic 60px, so each is centred on a row as high as the mic. */
+.composer {
+  --row: 52px;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s2);
+}
+
+.withMic {
+  --row: 60px;
+}
+
+.lang {
+  flex: none;
+  display: grid;
+  align-items: center;
+  height: var(--row);
+}
+
+.field,
+.send {
+  margin-block: calc((var(--row) - 52px) / 2);
+}
+
+/* The mic takes Send's place until there is something to send (as in genie-demo). Send
+   stays while it has the focus, so sending does not lose it. */
+.withMic .field:placeholder-shown ~ .send:not(:focus) {
+  display: none;
+}
+
+/* One line at 52px, growing with the text up to about five lines (160px) where the
+   browser supports field-sizing; elsewhere it scrolls. */
+.field {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  max-height: 160px;
+  --space: calc((52px - 2 * var(--bw) - 1.5em) / 2); /* above and below one line in 52px */
+  padding: calc(var(--space) + var(--cap-shift)) var(--s4) calc(var(--space) - var(--cap-shift));
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--bg);
+  font-size: 17px;
+  line-height: 1.5;
+  resize: none;
+  field-sizing: content;
+}
+
+.field::placeholder {
+  color: var(--muted);
+}
+
+@media (hover: hover) {
+  .field:hover {
+    border-color: var(--muted);
+  }
+}
+
+.send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--text);
+}
+
+@media (hover: hover) {
+  .send:hover {
+    background: var(--surface-2);
+  }
+}
+
+.send[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  /* Above the keyboard (components/voice/keyboard-inset.ts) and clear of an iPhone's home bar. */
+  .dock {
+    position: sticky;
+    bottom: var(--keyboard-inset, 0px);
+    padding: var(--s2) var(--s4) max(var(--s3), env(safe-area-inset-bottom));
+  }
+
+  .withMic {
+    --row: 56px;
+  }
+}

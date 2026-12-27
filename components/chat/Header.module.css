@@ -1,0 +1,114 @@
+/* specs/chat.md 2, genie-demo .top: 60px (56 on phones), sticky, layer 30.
+   The avatar is 44px, not the demo's 40px, to meet the 44px target minimum (system.md 2). */
+
+.top {
+  --side: var(--s6);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: var(--header);
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  /* On an iPhone held sideways, clear of the notch. */
+  padding: 0 max(var(--side), env(safe-area-inset-right)) 0 max(var(--side), env(safe-area-inset-left));
+  border-bottom: var(--bw) solid var(--line);
+  background: var(--bg);
+}
+
+.brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: var(--r-chip);
+  text-decoration: none;
+  flex: none;
+}
+
+/* On phones only the 34px tile shows; this makes the target 44px wide. */
+.brand::after {
+  content: "";
+  position: absolute;
+  inset: 0 -5px;
+}
+
+.address {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+  max-width: 380px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.address svg {
+  flex: none;
+}
+
+.addressLabel {
+  flex: none;
+  color: var(--muted);
+  font-size: 14px;
+  translate: 0 var(--cap-shift);
+}
+
+.addressText {
+  min-width: 0;
+  padding-top: calc(2 * var(--cap-shift));
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  padding: calc(3px + var(--cap-shift)) 10px calc(3px - var(--cap-shift));
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r-chip);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 1240px) {
+  .chips {
+    display: none;
+  }
+
+  .address {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .top {
+    --side: var(--s4);
+    gap: var(--s3);
+  }
+
+  .address {
+    flex: 1;
+    max-width: none;
+    margin-left: 0;
+  }
+
+  .addressLabel {
+    display: none;
+  }
+}

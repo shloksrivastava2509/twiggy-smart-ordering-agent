@@ -1,0 +1,123 @@
+/* specs/chat.md 4.4, values from genie-demo (.track, .segs, .cancel, .closed). */
+
+.track {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  max-width: 720px;
+  padding: var(--s6);
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.word {
+  font-size: 80px;
+  line-height: 0.86;
+}
+
+.word:focus {
+  outline: none;
+}
+
+.word:focus-visible {
+  outline: var(--focus);
+}
+
+.cancelled .word {
+  color: var(--danger);
+}
+
+.segments {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.segments li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12.5px;
+}
+
+.segments li::before {
+  content: "";
+  height: 10px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  border: var(--bw) solid var(--line-strong);
+}
+
+.segments li.done::before {
+  background: var(--lime);
+  border-color: var(--lime);
+}
+
+.segments b {
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.segments span {
+  color: var(--muted);
+}
+
+.segments li.todo b {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.cancelArea {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
+}
+
+.ask {
+  font-weight: 600;
+}
+
+.askButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+}
+
+.closed {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.clock {
+  flex: none;
+  margin-top: 3px;
+}
+
+.small {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+@media (max-width: 400px) {
+  .segments li {
+    font-size: 11.5px;
+  }
+}
+
+/* Inline in the chat on phones. */
+.inline {
+  padding: var(--s4);
+}
+
+.inline .word {
+  font-size: 56px;
+}

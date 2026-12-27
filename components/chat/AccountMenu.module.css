@@ -1,0 +1,67 @@
+/* The avatar and its menu. Values from system.md: 44px targets, --surface-2 on a line. */
+
+.me {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: var(--bw) solid var(--line-strong);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.me > span {
+  translate: 0 var(--cap-shift);
+}
+
+/* The browser puts a popover in the middle of the screen; this one hangs under the avatar. */
+.menu {
+  inset: calc(var(--header) + var(--s2)) max(var(--side), env(safe-area-inset-right)) auto auto;
+  margin: 0;
+  min-width: 200px;
+  padding: var(--s2);
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: calc(var(--s2) + var(--cap-shift)) var(--s3) calc(var(--s2) - var(--cap-shift));
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+
+.item:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.note {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+@media (hover: hover) {
+  .item:hover:not(:disabled) {
+    background: var(--surface);
+  }
+}
+
+.item:active:not(:disabled) {
+  background: var(--surface);
+}

@@ -1,0 +1,103 @@
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--s7) var(--s4) var(--s8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s4);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: var(--s4);
+  align-items: start;
+}
+
+.headline {
+  font-size: 56px;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+.title {
+  font-size: 30px;
+  line-height: 0.95;
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  line-height: 1;
+}
+
+.price b {
+  font-size: 28px;
+}
+
+.price small {
+  font: 500 11.5px var(--mono); /* the smallest text size (system.md 1.2) */
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.mono {
+  font: 400 11.5px/1.5 var(--mono);
+  color: var(--muted);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+/* The numbered question heading from previews/account.html (legend .qn, .q). */
+.question {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+  font-size: 30px;
+  line-height: 1;
+}
+
+.qn {
+  font: 500 12px/1 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+/* The Show password button inside the field (account.html .show). */
+.show {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.show:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+@media (max-width: 900px) {
+  .headline {
+    font-size: 40px;
+  }
+
+  .question {
+    font-size: 26px;
+  }
+}

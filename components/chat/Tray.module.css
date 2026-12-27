@@ -1,0 +1,366 @@
+/* The tray (system.md 2.8, specs/chat.md 4.3), values from genie-demo (.tray, .trayfold). */
+
+/* ---- On the board ---- */
+
+.bar {
+  composes: trayIn from "./motion.module.css";
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s6);
+  padding: var(--s3) var(--s7);
+  background: var(--surface-2);
+  border-top: var(--bw) solid var(--line-strong);
+}
+
+.barHead {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.barTitle {
+  font-size: 30px;
+  line-height: 0.9;
+}
+
+/* Looks like the demo's muted line; it is a button that opens the tray panel. Its
+   target covers the whole title block, so it is at least 44px high. */
+.barOpen {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 13.5px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: var(--r-chip);
+}
+
+.barOpen::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+@media (hover: hover) {
+  .barOpen:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+}
+
+.barItems {
+  min-width: 0;
+}
+
+.sum {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.barTotal {
+  font-size: 40px;
+  line-height: 0.9;
+}
+
+.sum small {
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.blip {
+  composes: blip from "./motion.module.css";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lime);
+}
+
+.state {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+@media (max-width: 1240px) {
+  .bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: var(--s3) var(--s6);
+  }
+
+  .barItems {
+    display: none;
+  }
+}
+
+/* ---- Dishes with steppers (board tray and the panel) ---- */
+
+.itemsArea {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+  font-weight: 600;
+}
+
+.itemName {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* A 36px circle inside a 44px target (specs/chat.md 4.3). */
+.step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  border-radius: 50%;
+}
+
+.step::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 36px;
+  height: 36px;
+  border: var(--bw) solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.step svg {
+  grid-area: 1 / 1;
+}
+
+@media (hover: hover) {
+  .step:hover::before {
+    background: var(--surface-2);
+  }
+}
+
+.step[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.quantity {
+  min-width: 2ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.linePrice {
+  min-width: 4.5ch; /* in the tray panel, so the steppers stand under each other */
+  text-align: right;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.message {
+  font-size: 13.5px;
+  color: var(--danger);
+}
+
+.message:empty {
+  display: none;
+}
+
+/* ---- On phones: the bar in the dock ---- */
+
+.fold {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .fold {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    width: 100%;
+    min-height: 52px;
+    padding: 0 var(--s4);
+    border: var(--bw) solid var(--line-strong);
+    border-radius: var(--r);
+    background: var(--surface-2);
+    color: var(--text);
+    text-align: left;
+  }
+}
+
+.foldTitle {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.foldMiddle {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 1.25;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.foldMiddle b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.foldTotal {
+  font-size: 28px;
+  line-height: 1;
+}
+
+/* ---- The tray panel ---- */
+
+/* Full width on phones; at most 640px (the widest account column) when opened from the laptop tray. */
+.sheet {
+  width: min(100%, 640px);
+  max-width: 100%;
+  max-height: 80dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: var(--bw) solid var(--line-strong);
+  border-bottom: 0;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--surface-2);
+  color: var(--text);
+  transform: translateY(100%);
+  transition:
+    transform 200ms ease-in,
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.sheet[open] {
+  transform: none;
+  transition-duration: 280ms;
+  transition-timing-function: var(--settle);
+}
+
+@starting-style {
+  .sheet[open] {
+    transform: translateY(100%);
+  }
+}
+
+/* The scrim behind the panel (the designer's answer, build-notes T15). It fades with the slide. */
+.sheet::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transition:
+    opacity 200ms ease-in,
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.sheet[open]::backdrop {
+  opacity: 1;
+  transition-duration: 280ms;
+  transition-timing-function: var(--settle);
+}
+
+@starting-style {
+  .sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* The global reduced-motion rule (globals.css) does not reach ::backdrop. */
+@media (prefers-reduced-motion: reduce) {
+  .sheet::backdrop {
+    transition: none;
+  }
+}
+
+.sheetInner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  padding: var(--s5) var(--s4) max(var(--s4), env(safe-area-inset-bottom)); /* clear of the home bar */
+}
+
+.sheetInner .items {
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.sheetInner .item {
+  justify-content: space-between;
+}
+
+.sheetInner .itemName {
+  flex: 1;
+}
+
+.split {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.sheetTotal {
+  font-size: 40px;
+  line-height: 0.9;
+}
+
+.sheetButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+}
+
+.sheetButtons > :first-child {
+  flex: 1;
+}

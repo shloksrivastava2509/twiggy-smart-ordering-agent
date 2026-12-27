@@ -1,0 +1,295 @@
+/* The conversation: specs/chat.md 3 and 4.1, values from genie-demo (.log, .u, .g, .console). */
+
+.log {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+  padding: var(--s6) var(--s6) var(--s4);
+}
+
+/* A reply brought into view stops 16px under the top of the log. */
+.log > * {
+  scroll-margin-top: var(--s4);
+}
+
+/* ---- The user's message ---- */
+
+.user {
+  composes: enter from "./motion.module.css";
+  align-self: flex-end;
+  max-width: 85%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--s1);
+}
+
+.user p {
+  margin: 0;
+  padding: 10px 15px;
+  border-radius: 16px 16px 4px 16px;
+  background: var(--text);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.userMeta,
+.who time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* Reads as a button beside the muted "Waiting to send". */
+.cancel {
+  color: var(--text);
+}
+
+.micIcon {
+  width: 13px;
+  height: 13px;
+  translate: 0 calc(-1 * var(--cap-shift));
+}
+
+/* ---- Genie's reply ---- */
+
+.genie {
+  composes: enter from "./motion.module.css";
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.genie:focus {
+  outline: none;
+}
+
+.genie:focus-visible {
+  outline: var(--focus);
+  outline-offset: 4px;
+  border-radius: var(--r-chip);
+}
+
+/* A reply to a spoken turn is focused by a script. Safari would show the ring for that even
+   after a tap (useTapped in components/voice/useGenieVoice.ts). */
+.log[data-tapped] .genie:focus-visible {
+  outline: none;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.who b,
+.who time {
+  translate: 0 var(--cap-shift);
+}
+
+.who b {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.say {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+.say b {
+  font-weight: 600;
+}
+
+.error {
+  color: var(--danger);
+}
+
+/* What to do first, under the greeting. Phones only: on laptops the board says it. */
+.firstStep {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .firstStep {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+    margin-top: var(--s5); /* 32px from the greeting, with the 12px between a reply's parts */
+  }
+}
+
+.firstTitle {
+  font-size: 56px;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+.firstHint {
+  font-size: 17px;
+  color: var(--muted);
+}
+
+.retry {
+  align-self: flex-start;
+}
+
+/* ---- "What Genie did" ---- */
+
+.trace {
+  min-width: 0;
+}
+
+.traceSummary {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  width: fit-content;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--r-chip);
+}
+
+.traceSummary::-webkit-details-marker {
+  display: none;
+}
+
+.chevron {
+  translate: 0 calc(-1 * var(--cap-shift));
+  transition: transform var(--d-fast) ease-out;
+}
+
+.trace[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.console {
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  background: var(--bg);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r);
+}
+
+.row {
+  composes: enter from "./motion.module.css";
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  padding: var(--s2) 14px;
+}
+
+.row + .row {
+  border-top: var(--bw) dashed var(--line);
+}
+
+.okIcon,
+.blockIcon {
+  width: 18px;
+  height: 18px;
+  margin-top: -1px;
+}
+
+.blockIcon {
+  color: var(--danger);
+}
+
+.rowBlip {
+  composes: blip from "./motion.module.css";
+  width: 9px;
+  height: 9px;
+  margin: 6px 0 0 4px;
+  border-radius: 50%;
+  background: var(--lime);
+}
+
+.label {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.blocked .label {
+  color: var(--danger);
+}
+
+.ms {
+  font: 400 11.5px/1.9 var(--mono);
+  color: var(--muted);
+}
+
+.result {
+  grid-column: 2;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.call {
+  grid-column: 2;
+  font: 400 11.5px/1.5 var(--mono);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---- "Picks on the board" ---- */
+
+.toBoard {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: 0 14px;
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Capitals centred where supported, as in the shared Button. */
+.toBoardLabel {
+  text-box: trim-both cap alphabetic;
+}
+
+@media (hover: hover) {
+  .toBoard:hover {
+    background: var(--surface-2);
+  }
+}
+
+@media (max-width: 900px) {
+  .log {
+    overflow: visible;
+    padding: var(--s5) var(--s4) var(--s4);
+  }
+
+  /* The page scrolls on phones: stop below the 56px header. */
+  .log > * {
+    scroll-margin-top: calc(var(--header) + var(--s4));
+  }
+
+  .toBoard {
+    display: none;
+  }
+}

@@ -1,0 +1,42 @@
+/* The chat screen's motion (system.md 1.5, specs/chat.md 6). Other modules compose these
+   classes, so each animation is defined once. app/globals.css removes all motion for
+   people who ask for reduced motion. */
+
+/* Messages, trace rows and cards come in from 12px below. */
+.enter {
+  animation: up 250ms ease-out both;
+}
+
+/* Dish cards: a little slower (specs/dish-tile.md 6). */
+.enterCard {
+  animation: up 300ms ease-out both;
+}
+
+/* The board tray slides up from the bottom edge. */
+.trayIn {
+  animation: trayin 320ms var(--spring) both;
+}
+
+/* A soft pulse on the lime dot: working, or waiting for the yes. */
+.blip {
+  animation: blip 1.2s ease-in-out infinite;
+}
+
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes trayin {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes blip {
+  50% {
+    opacity: 0.3;
+  }
+}
