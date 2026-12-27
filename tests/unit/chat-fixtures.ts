@@ -43,6 +43,7 @@ const applied = {
   diet: "veg" as const,
   allergens: ["peanut"],
   unverified_allergens: [],
+  saved_budget: 2000,
   max_total: 300,
   budget_mode: "flexible" as const,
   eta_limit_used: 30,

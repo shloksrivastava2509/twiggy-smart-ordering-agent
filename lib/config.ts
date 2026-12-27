@@ -16,7 +16,6 @@ export const MAX_QUANTITY_PER_LINE = 20;
 export const SEARCH_DEFAULT_LIMIT = 8;
 export const SEARCH_MAX_LIMIT = 20;
 export const SEARCH_MAX_DISHES_PER_RESTAURANT = 5;
-export const MAX_SPICE_LEVEL = 5;
 export const DEFAULT_ETA_CAP_MINUTES = 30;
 
 // ---- Confirmation ids ----

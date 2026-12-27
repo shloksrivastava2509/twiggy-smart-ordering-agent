@@ -13,6 +13,8 @@ const SCALES: Readonly<Record<string, number>> = {
   sau: 100, hundred: 100, सौ: 100,
   hazaar: 1000, hazar: 1000, thousand: 1000, हजार: 1000, हज़ार: 1000,
 };
+/** "saadhe teen sau" is three and a half hundred, 350. */
+const AND_A_HALF = "saadhe|sadhe|साढ़े";
 const FIFTY = "pachaas|pachas|fifty|पचास";
 
 const oneOf = (words: Readonly<Record<string, number>>) => Object.keys(words).map((word) => word.normalize("NFC")).join("|");
@@ -23,14 +25,14 @@ const SCALE_OF = byWord(SCALES);
 
 /** Whole words only. \b does not know Devanagari, so the letters on each side are checked. */
 const AMOUNT = new RegExp(
-  `(?<![\\p{L}\\p{M}\\p{N}])(${oneOf(COUNTS)}|[1-9])[\\s-]+(${oneOf(SCALES)})(?:\\s+(?:and\\s+)?(${FIFTY}))?(?![\\p{L}\\p{M}\\p{N}])`,
+  `(?<![\\p{L}\\p{M}\\p{N}])(?:(${AND_A_HALF.normalize("NFC")})\\s+)?(${oneOf(COUNTS)}|[1-9])[\\s-]+(${oneOf(SCALES)})(?:\\s+(?:and\\s+)?(${FIFTY}))?(?![\\p{L}\\p{M}\\p{N}])`,
   "gu",
 );
 
 /** Expects lowercase text in NFC form, as both callers make it. */
 export function spokenNumbersToDigits(text: string): string {
-  return text.replace(AMOUNT, (_, count: string, scale: string, fifty?: string) => {
-    const times = COUNT_OF.get(count) ?? Number(count);
+  return text.replace(AMOUNT, (_, half: string | undefined, count: string, scale: string, fifty?: string) => {
+    const times = (COUNT_OF.get(count) ?? Number(count)) + (half ? 0.5 : 0);
     return String(times * SCALE_OF.get(scale)! + (fifty ? 50 : 0));
   });
 }

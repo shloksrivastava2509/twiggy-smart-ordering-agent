@@ -2,6 +2,7 @@
 // Status is derived from placed_at, cancelled_at and the database clock
 // (lib/domain/status.ts), so no background job is needed.
 
+import { hasNul } from "./plain-text";
 import { CANCEL_WINDOW_SECONDS, DELIVERY_AFTER_SECONDS } from "@/lib/config";
 import type { Queryable } from "@/lib/db/client";
 import type { Ctx } from "./context";
@@ -51,7 +52,7 @@ function orderNotFound(orderId: string): DomainError {
 }
 
 function checkOrderId(orderId: unknown): string {
-  if (typeof orderId !== "string" || orderId.trim() === "" || orderId.length > ORDER_ID_MAX_LENGTH) {
+  if (typeof orderId !== "string" || orderId.trim() === "" || orderId.length > ORDER_ID_MAX_LENGTH || hasNul(orderId)) {
     throw new DomainError("INVALID_INPUT", "order_id must be an order id such as ord_ab12cd34ef.", "Fix the argument and call again.");
   }
   return orderId;

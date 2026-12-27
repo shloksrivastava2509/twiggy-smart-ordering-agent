@@ -108,6 +108,22 @@ strictly under 500". It also took "I'm not at all allergic to dairy" for an alle
 each sentence as a failing test (`tests/unit/genie-second-review.test.ts`), then fixed the code.
 Intents 1, 9, 13, 14 and 17 were run again after the fixes: 5 of 5.
 
+## 27 December: a strict judge
+
+We wrote a judge skill (`.claude/skills/judge/SKILL.md`) and had two reviewers who had not
+written the code use it. They found no way past the allergy, diet or confirmation rules. They found:
+
+- Search called other dishes an exact match for "dosa from Dosa Point 35", and said that
+  "best rated chicken biryani" does not exist in Hyderabad. It ignored "vegan".
+- A budget saved only in the profile was not mentioned until the order was refused.
+- A fix made two hours earlier (asking for a misheard amount) also caught "is biryani ke andar
+  egg hai kya?", where "ke andar" means "inside".
+- In "swap the paneer for something less spicy", Genie kept both dishes and asked again.
+
+Each has a test in `tests/integration/judge-findings.test.ts` or `tests/unit/spoken-numbers.test.ts`,
+except the swap, which is a prompt rule we tried by hand once. We did not take one suggestion:
+"ok thanks" is still not a yes, because it also ends a chat.
+
 ## What these evals do not show
 
 - The simulated user follows fixed rules, so it does not test unusual conversations.

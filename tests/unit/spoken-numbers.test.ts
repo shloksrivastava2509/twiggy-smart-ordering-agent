@@ -9,6 +9,7 @@ describe("amounts said in words", () => {
     ["kuch spicy veg khana teen sau ke andar", 300, "flexible"],
     ["teen sau pachaas rupaye ke andar", 350, "flexible"],
     ["sirf dhai sau", 250, "strict"],
+    ["saadhe teen sau ke andar", 350, "flexible"],
     ["ek hazaar ke andar", 1000, "flexible"],
     ["under three hundred", 300, "flexible"],
     ["तीन सौ के अंदर", 300, "flexible"],
@@ -49,13 +50,15 @@ describe("misheard sau", () => {
 });
 
 describe("a price limit whose number was not understood", () => {
-  it.each(["kuch khana hai theme song ke andar", "spicy veg blue moon rupaye ke andar", "नीला चाँद के अंदर"])("%s", (text) => {
+  it.each(["kuch khana hai theme song ke andar", "spicy veg blue moon rupaye ke andar", "blue moon ke andar kuch khana hai", "नीला चाँद के अंदर"])("%s", (text) => {
     expect(hasUnclearAmount(text)).toBe(true);
   });
 
   it.each([
     "teen sau ke andar", "300 ke andar", "30 minute ke andar", "aadhe ghante ke andar", "mere budget ke andar",
     "kuch spicy khana", "under 300", "haan",
+    // "inside", not a limit
+    "is biryani ke andar egg hai kya?", "cart ke andar kya hai", "samose ke andar kya hota hai", "is dish ke andar nuts hai",
   ])("%s is clear", (text) => {
     expect(hasUnclearAmount(text)).toBe(false);
   });
@@ -66,6 +69,8 @@ describe("a price limit whose number was not understood", () => {
     const unclear = "kuch khana hai blue moon ke andar";
     expect(budgetAfter(unclear, "teen sau")).toEqual({ maxTotal: 300, mode: "flexible" });
     expect(budgetAfter(unclear, "300 rupees")).toEqual({ maxTotal: 300, mode: "flexible" });
+    expect(budgetAfter(unclear, "300 rupees please")).toEqual({ maxTotal: 300, mode: "flexible" });
+    expect(budgetAfter(unclear, "300 hai ji")).toEqual({ maxTotal: 300, mode: "flexible" });
     expect(budgetAfter(unclear, "2")).toBeNull();
     expect(budgetAfter(unclear, "kuch bhi", "300")).toBeNull();
     expect(budgetAfter("kuch khana hai", "300")).toBeNull();

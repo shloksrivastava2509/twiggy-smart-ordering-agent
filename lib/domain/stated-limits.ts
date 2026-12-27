@@ -210,15 +210,27 @@ const WITHIN = cues([["ke andar", false], ["ke under", false], ["ke andhar", fal
 /** Words that make sense before "ke andar" without a number: "budget ke andar". */
 const NOT_AN_AMOUNT = new Set(["budget", "limit", "range", "बजट", "ghar", "city", "area"]);
 
+/** "is biryani ke andar egg hai kya?": here "ke andar" means "inside", and the user asks what is in a dish. */
+const QUESTION_WORDS = new Set(["kya", "kaun", "kaunsa", "kaunsi", "kitna", "kitne", "kitni", "what", "क्या", "कौन", "कितना", "कितने"]);
+const IS_WORDS = new Set(["hai", "hain", "he", "hota", "hoti", "hote", "है", "हैं", "होता", "होती"]);
+/** Words of someone asking for food, who may well say "hai" after the limit: "... ke andar kuch khana hai". */
+const REQUEST_WORDS = new Set(["khana", "chahiye", "mangwa", "mangwao", "order", "dikhao", "do", "खाना", "चाहिए"]);
+
+function asksWhatIsInside(tokens: Token[], cueIndex: number): boolean {
+  if (tokens.some((t) => QUESTION_WORDS.has(t.text))) return true;
+  const isRequest = tokens.some((t) => REQUEST_WORDS.has(t.text));
+  return !isRequest && tokens.slice(cueIndex).some((t) => IS_WORDS.has(t.text));
+}
+
 /**
  * True if the message sets a price limit whose number is missing: "theme song ke andar",
  * misheard from "teen sau ke andar". Genie then asks for the amount, not ignores it.
  */
 export function hasUnclearAmount(message: string): boolean {
-  if (parseBudget(message)) return false;
+  if (parseBudget(message) || message.includes("?")) return false;
   const tokens = tokenize(message);
   return tokens.some((_, i) => {
-    if (!cueStartingAt(tokens, i, WITHIN)) return false;
+    if (!cueStartingAt(tokens, i, WITHIN) || asksWhatIsInside(tokens, i)) return false;
     let before = i - 1;
     while (isCurrency(tokens[before])) before -= 1;
     const word = tokens[before];

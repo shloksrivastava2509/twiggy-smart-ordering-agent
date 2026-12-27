@@ -58,6 +58,7 @@ const applied = z.object({
   diet: z.enum(DIETS),
   allergens: z.array(z.string()),
   unverified_allergens: z.array(z.string()),
+  saved_budget: z.number().describe("The user's budget per order from their profile, in rupees, all-in."),
   max_total: z.number().nullable(),
   budget_mode: z.enum(BUDGET_MODES).nullable(),
   eta_limit_used: z.number().nullable(),

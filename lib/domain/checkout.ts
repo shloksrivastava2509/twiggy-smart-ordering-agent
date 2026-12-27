@@ -101,10 +101,14 @@ function previewWarnings(c: EffectiveConstraints, input: PreviewInput, total: nu
   }
   const budget = checkRequestedBudget(c, total);
   if (budget) warnings.push(budget);
+  if (total > c.budgetInr) {
+    warnings.push({ code: "OVER_SAVED_BUDGET", message: `The total ₹${total} is over the user's saved budget of ₹${c.budgetInr} per order.` });
+  }
+  const timeLimit = c.etaLimitIsDefault ? `our usual ${c.etaLimitMinutes} minutes` : `the ${c.etaLimitMinutes}-minute limit`;
   for (const code of etaWarnings(eta, c.etaLimitMinutes)) {
     warnings.push({
       code,
-      message: code === "ETA_OVER_50" ? `Delivery takes about ${eta} min, over 50 min.` : `Delivery takes about ${eta} min, over the ${c.etaLimitMinutes}-minute limit.`,
+      message: code === "ETA_OVER_50" ? `Delivery takes about ${eta} min, over 50 min.` : `Delivery takes about ${eta} min, over ${timeLimit}.`,
     });
   }
   if (c.allergens.unverifiable.length > 0) {
@@ -176,6 +180,8 @@ async function createPreview(
   };
 }
 
+const BUDGET_REFUSALS: ReadonlySet<string> = new Set(["BUDGET_STRICT_EXCEEDED", "BUDGET_EXCEEDED"]);
+
 export async function previewOrder(ctx: Ctx, input: PreviewInput = {}): Promise<PreviewResult> {
   const outcome = await ctx.db.tx(async (q): Promise<Outcome<PreviewResult>> => {
     const cart = await lockCart(q, ctx.userId);
@@ -185,8 +191,10 @@ export async function previewOrder(ctx: Ctx, input: PreviewInput = {}): Promise<
       return { ok: true, value: await createPreview(q, ctx.userId, cart, c, input) };
     } catch (err) {
       // A refusal is returned, not thrown, so the allergy or diet just saved is committed.
-      if (isDomainError(err)) return { ok: false, error: err };
-      throw err;
+      if (!isDomainError(err)) throw err;
+      // The user just set a limit this cart breaks, so a bill they saw before it must not be placed.
+      if (BUDGET_REFUSALS.has(err.code)) await q.query(`UPDATE carts SET version = version + 1 WHERE user_id = $1`, [ctx.userId]);
+      return { ok: false, error: err };
     }
   });
   return unwrap(outcome);

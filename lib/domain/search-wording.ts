@@ -31,6 +31,13 @@ export type SearchFacts = {
   moreWithin50: number;
   maxTotal: number | null;
   overBudget: boolean;
+  /** The profile's budget per order, if this request states no limit of its own. */
+  savedBudget: number | null;
+  someOverSavedBudget: boolean;
+  /** Restaurants named in the query that are in this city. */
+  namedRestaurants: string[];
+  /** The user asked for the cheapest. */
+  cheapestFirst: boolean;
   etaLimit: number | null;
   someExceedEtaLimit: boolean;
   unverifiable: string[];
@@ -87,6 +94,13 @@ export function searchWording(f: SearchFacts): SearchWording {
       steps.push(
         `Tell the user plainly that ${f.otherCityRestaurants.join(" and ")}, not ${f.city}, so it cannot deliver to them.`,
       );
+    } else if (f.exactMatchedCount === 0 && f.namedRestaurants.length > 0) {
+      const names = f.namedRestaurants.join(" and ");
+      notes.push(`${names} has nothing that matches all of ${f.request}.`);
+      steps.push(`Tell the user plainly that ${names} does not have what they asked for.`);
+    } else if (f.exactMatchedCount === 0 && f.matchQuality === "partial") {
+      notes.push(`No single dish in ${f.city} matches all of ${f.request}; each of these matches part of it.`);
+      steps.push(`Tell the user plainly that ${f.request} is not available in ${f.city} as one dish, and which part of it each of these matches.`);
     } else if (f.exactMatchedCount === 0) {
       notes.push(`Nothing in ${f.city} matches ${f.request}: no dish, cuisine or restaurant by that name.`);
       steps.push(`Tell the user plainly that ${f.request} is not available in ${f.city}; it does not exist here.`);
@@ -107,6 +121,12 @@ export function searchWording(f: SearchFacts): SearchWording {
   if (f.overBudget && f.maxTotal !== null) {
     notes.push(`Nothing is within ₹${f.maxTotal} all-in; these go up to ₹${f.maxTotal + FLEXIBLE_BUDGET_MARGIN_INR} (see over_requested_budget_by).`);
     steps.push(`Tell the user these are over ₹${f.maxTotal} and by how much, and ask before adding one.`);
+  }
+  if (f.cheapestFirst && f.tierUsed !== null && f.moreWithin50 > 0) {
+    steps.push(`Cheapest first among dishes arriving within ${f.tierUsed} min; say that a slower one may cost less.`);
+  }
+  if (f.someOverSavedBudget) {
+    steps.push(`Some of these cost more than the user's saved budget of ₹${f.savedBudget} per order (all-in): prefer one within it, and say so before choosing one above it.`);
   }
   if (found && f.tierUsed === null) {
     notes.push(`Nothing arrives within ${f.lastTier} min; the fastest is ${f.fastestEta} min.`);

@@ -39,6 +39,7 @@ export const MAX_QUERY_LENGTH = 200;
 
 export const SORTED_BY = "rating (high first), then ETA (fast first), then all-in price (low first), then dish id";
 export const SORTED_BY_FASTEST = "ETA (fast first), then rating, then all-in price, then dish id";
+export const SORTED_BY_CHEAPEST = "all-in price (low first), then rating, then ETA, then dish id";
 export const SORTED_BY_PARTIAL = `query words matched (most first), then ${SORTED_BY}`;
 
 export type SearchInput = RequestConstraints & {
@@ -134,11 +135,15 @@ export async function searchRestaurants(ctx: Ctx, input: SearchInput = {}): Prom
   const run = (mode: MatchMode) => runStage(all, { parsed, byRestaurant, named, filters, c, mode });
   const exact = run("exact");
   let chosen = exact;
-  if (chosen.rows.length === 0 && !byRestaurant && parsed.dishWords.length > 1) chosen = run("partial");
+  // At a named restaurant, "partial" is the rest of its menu; elsewhere it needs a second dish word to drop.
+  const canBePartial = byRestaurant ? parsed.dishWords.length + parsed.cuisines.length > 0 : parsed.dishWords.length > 1;
+  if (chosen.rows.length === 0 && canBePartial) chosen = run("partial");
   if (chosen.rows.length === 0 && hasFoodWord) chosen = run("any");
 
   const fastestFirst = chosen.tier === null;
-  const sorted = [...chosen.rows].sort((a, b) => compareCandidates(a, b, chosen.mode, fastestFirst));
+  // The saved budget does not hide dishes, but those within it come first (unless this request has its own limit).
+  const savedBudget = c.maxTotal === null ? c.budgetInr : null;
+  const sorted = [...chosen.rows].sort((a, b) => compareCandidates(a, b, { mode: chosen.mode, fastestFirst, cheapestFirst: parsed.cheapestFirst, savedBudget }));
   const limit = Math.min(input.limit ?? SEARCH_DEFAULT_LIMIT, SEARCH_MAX_LIMIT);
   const restaurants = groupByRestaurant(sorted, c, limit);
   const matchQuality = chosen.mode === "any" ? "none" : chosen.mode;
@@ -151,7 +156,7 @@ export async function searchRestaurants(ctx: Ctx, input: SearchInput = {}): Prom
     hasFoodWord,
     hasOtherPreference:
       parsed.diet !== null || parsed.avoid.length > 0 || parsed.minSpice !== null || parsed.maxSpice !== null ||
-      input.min_spice != null || input.max_spice != null,
+      input.min_spice != null || input.max_spice != null || parsed.nonVeg,
     matchQuality,
     exactBlockedBy: exact.funnel.blocked_by,
     exactMatchedCount: exact.funnel.matched_query,
@@ -163,6 +168,11 @@ export async function searchRestaurants(ctx: Ctx, input: SearchInput = {}): Prom
     moreWithin50: Math.max(0, chosen.within50 - sorted.length),
     maxTotal: c.maxTotal,
     overBudget: chosen.overBudget,
+    savedBudget,
+    someOverSavedBudget:
+      savedBudget !== null && restaurants.some((r) => r.matching_dishes.some((d) => d.single_unit_total > savedBudget)),
+    namedRestaurants: namedRestaurants.flatMap((r) => (r.inCity ? [r.name] : [])),
+    cheapestFirst: parsed.cheapestFirst,
     etaLimit: c.etaLimitMinutes,
     someExceedEtaLimit: restaurants.some((r) => r.matching_dishes.some((d) => d.exceeds_user_eta_limit)),
     unverifiable: c.allergens.unverifiable,
@@ -184,7 +194,11 @@ export async function searchRestaurants(ctx: Ctx, input: SearchInput = {}): Prom
     total_matches: sorted.length,
     match_quality: matchQuality,
     funnel: exact.funnel,
-    sorted_by: chosen.mode === "partial" ? SORTED_BY_PARTIAL : fastestFirst ? SORTED_BY_FASTEST : SORTED_BY,
+    sorted_by: parsed.cheapestFirst
+      ? SORTED_BY_CHEAPEST
+      : `${savedBudget === null ? "" : "within the saved budget first, then "}${
+          chosen.mode === "partial" ? SORTED_BY_PARTIAL : fastestFirst ? SORTED_BY_FASTEST : SORTED_BY
+        }`,
     ...wording,
   };
 }
@@ -199,6 +213,8 @@ type DishFilters = {
   minRating: number | null;
   minSpice: number | null;
   maxSpice: number | null;
+  /** "non-veg" in the query: leave out veg dishes. */
+  nonVegOnly: boolean;
 };
 
 /**
@@ -218,6 +234,8 @@ function applyQueryWords(loaded: EffectiveConstraints, parsed: ParsedQuery, inpu
   if (parsed.avoid.length > 0) {
     queryNotes.push(`From the query, also avoiding: ${[...queryAllergens.known, ...queryAllergens.unverifiable].join(", ")}.`);
   }
+
+  if (parsed.nonVeg) queryNotes.push("From the query: only non-vegetarian dishes.");
 
   const spice = spiceRange(input, parsed);
   queryNotes.push(...spice.notes);
@@ -245,6 +263,7 @@ function applyQueryWords(loaded: EffectiveConstraints, parsed: ParsedQuery, inpu
     minRating: input.min_rating ?? null,
     minSpice: spice.min,
     maxSpice: spice.max,
+    nonVegOnly: parsed.nonVeg,
   };
   return { c, filters, queryNotes };
 }
@@ -448,16 +467,18 @@ function matchScore(cand: Candidate, args: StageArgs): number {
   const { parsed, named, mode } = args;
   if (mode === "any") return 0;
   // A query that names a restaurant matches only that restaurant's dishes (none if it is not in this city).
-  if (args.byRestaurant) return named.has(cand.restaurant_id) ? 0 : -1;
-  if (parsed.cuisines.length > 0 && !(parsed.cuisines as string[]).includes(cand.cuisine)) return -1;
+  if (args.byRestaurant && !named.has(cand.restaurant_id)) return -1;
+  const restOfMenu = args.byRestaurant && mode === "partial";
+  if (!restOfMenu && parsed.cuisines.length > 0 && !(parsed.cuisines as string[]).includes(cand.cuisine)) return -1;
   const hits = parsed.dishWords.filter((w) => cand.nameWords.some((n) => sameWord(w, n))).length;
   if (mode === "exact") return hits === parsed.dishWords.length ? hits : -1;
-  return hits > 0 || parsed.dishWords.length === 0 ? hits : -1;
+  return hits > 0 || parsed.dishWords.length === 0 || restOfMenu ? hits : -1;
 }
 
-/** The explicit filters. The "any" fallback keeps all of them except cuisine. */
+/** The explicit filters. The "any" fallback keeps all of them except cuisine and non-veg. */
 function passesFilters(cand: Candidate, f: DishFilters, mode: MatchMode): boolean {
   if (f.cuisine && mode !== "any" && cand.cuisine !== f.cuisine) return false;
+  if (f.nonVegOnly && mode !== "any" && cand.veg_type === "veg") return false;
   if (f.maxPrice !== null && cand.price > f.maxPrice) return false;
   if (f.minRating !== null && cand.rating < f.minRating) return false;
   if (f.minSpice !== null && cand.spice_level < f.minSpice) return false;
@@ -545,7 +566,11 @@ function runStage(all: Candidate[], args: StageArgs): Stage {
   };
 }
 
-function compareCandidates(a: Candidate, b: Candidate, mode: MatchMode, fastestFirst: boolean): number {
+type Order = { mode: MatchMode; fastestFirst: boolean; cheapestFirst: boolean; savedBudget: number | null };
+
+function compareCandidates(a: Candidate, b: Candidate, { mode, fastestFirst, cheapestFirst, savedBudget }: Order): number {
+  if (cheapestFirst && a.total !== b.total) return a.total - b.total;
+  if (savedBudget !== null && a.total <= savedBudget !== b.total <= savedBudget) return a.total <= savedBudget ? -1 : 1;
   if (mode === "partial" && a.score !== b.score) return b.score - a.score;
   if (fastestFirst && a.etaMinutes !== b.etaMinutes) return a.etaMinutes - b.etaMinutes;
   if (a.rating !== b.rating) return b.rating - a.rating;

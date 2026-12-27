@@ -26,7 +26,7 @@ const STOP_WORDS = new Set([
   "breakfast", "snack", "snacks", "tonight", "today", "now", "hungry", "restaurant", "restaurants", "place",
   "under", "below", "within", "less", "than", "upto", "max", "maximum", "budget", "strictly", "only",
   "rs", "inr", "rupees", "rupee", "minute", "minutes", "mins", "min", "one", "two", "three", "four",
-  "people", "person", "office", "nonveg", "nonvegetarian", "non",
+  "people", "person", "office", "non",
   "kuch", "khana", "accha", "achha", "chahiye", "mujhe", "de", "do", "dedo", "mein", "se", "ka", "ki", "ke",
   "aur", "ya", "bhi", "koi",
 ]);
@@ -57,7 +57,7 @@ export const SENTENCE_WORDS: ReadonlySet<string> = new Set([
   // Ordering and wanting
   "buy", "eat", "eating", "try", "craving", "crave", "feel", "feeling", "mood", "looking", "look", "prefer",
   "suggest", "suggestion", "suggestions", "option", "options", "choose", "pick", "stuff", "cost", "costs",
-  "costing", "price", "priced", "spend", "total", "approx", "approximately", "roughly", "diet", "pure",
+  "costing", "price", "priced", "top", "rated", "rating", "popular", "famous", "else", "spend", "total", "approx", "approximately", "roughly", "diet", "pure",
   // Number words (numbers are never matched)
   "five", "six", "ten", "twenty", "thirty", "forty", "fifty", "hundred", "thousand", "half",
 ]);
@@ -119,8 +119,13 @@ const AVOID_IF_ALLERGEN_BEFORE: readonly string[][] = [
   ["nothing", "with"], ["not"], ["can", "t", "eat"], ["can", "t", "have"], ["cant", "eat"], ["cannot", "eat"],
   ["don", "t", "eat"], ["dont", "eat"], ["do", "not", "eat"],
 ];
-/** "non veg", "non-veg", "non vegetarian": the user eats meat, so no diet limit is added. */
+/** "non veg", "non-veg", "non vegetarian": the user wants meat, fish or egg dishes with no diet limit. */
 const NON_VEG_PAIRS = new Set(["non veg", "non vegetarian"]);
+const NON_VEG_WORDS = new Set(["nonveg", "nonvegetarian"]);
+/** "I don't eat non veg", "no non veg": one of these just before it turns the wish around. */
+const NEGATIONS = new Set(["no", "not", "t", "dont", "never", "without", "avoid", "cannot", "cant"]);
+/** "cheapest biryani": a wish about the order of the results, not a dish word. */
+const CHEAPEST_WORDS = new Set(["cheapest", "sasta", "sabse", "sasti"]);
 /** "allergies are X", "my allergy is X", "allergies to X": X starts a list. */
 const ALLERGIES_ARE = new Set(["allergies are", "allergies include", "allergies to", "allergy is", "allergy are", "allergy to"]);
 
@@ -136,6 +141,10 @@ export type ParsedQuery = {
   avoid: string[];
   /** A diet named in the query ("veg", "jain"), applied only if stricter. */
   diet: Diet | null;
+  /** "non-veg" was asked for: only such dishes match. */
+  nonVeg: boolean;
+  /** "cheapest": show the lowest all-in price first. */
+  cheapestFirst: boolean;
   /** From "spicy" (min 3) or "mild" / "less spicy" (max 2). */
   minSpice: number | null;
   maxSpice: number | null;
@@ -153,6 +162,11 @@ const isPunctuation = (token: string) => token === "," || token === ".";
 function avoidCueLength(tokens: string[], i: number): number {
   const cue = AVOID_IF_ALLERGEN_BEFORE.find((words) => words.every((w, k) => tokens[i + k] === w));
   return cue ? cue.length : 0;
+}
+
+/** True if "no", "not", "don't eat" or similar stands within the two words before i. */
+function isNegatedAt(tokens: string[], i: number): boolean {
+  return tokens.slice(Math.max(0, i - 2), i).some((word) => NEGATIONS.has(word));
 }
 
 /** Lowercase words. Letters and combining marks count, so Devanagari works (no \b). */
@@ -196,7 +210,7 @@ export function parseQuery(text: string, restaurantBaseNames: ReadonlySet<string
   const tokens = tokenizeQuery(text);
   const parsed: ParsedQuery = {
     text: text.trim(), dishWords: [], cuisines: [], avoid: [], diet: null, minSpice: null, maxSpice: null,
-    ignored: [], unchecked: [], restaurants: [],
+    ignored: [], unchecked: [], restaurants: [], nonVeg: false, cheapestFirst: false,
   };
   const cuisines = new Set<Cuisine>();
 
@@ -215,9 +229,21 @@ export function parseQuery(text: string, restaurantBaseNames: ReadonlySet<string
       i += 3;
     } else if (cueLength > 0 && i + cueLength < tokens.length && isKnownAllergen(phraseAt(tokens, i + cueLength, 1))) {
       i = readAvoidList(tokens, i + cueLength, parsed.avoid, false);
-    } else if (NON_VEG_PAIRS.has(pair)) {
+    } else if (NON_VEG_PAIRS.has(pair) || NON_VEG_WORDS.has(word)) {
       // Checked first, so the "veg" in "non veg" is never read as a veg diet.
-      i += 2;
+      if (isNegatedAt(tokens, i)) parsed.diet = stricterDiet(parsed.diet ?? "veg", "veg");
+      else parsed.nonVeg = true;
+      i += NON_VEG_WORDS.has(word) ? 1 : 2;
+    } else if (word === "vegan") {
+      // Our data has no vegan diet: it is veg without dairy and egg, as in the profile and the chat.
+      if (!isNegatedAt(tokens, i)) {
+        parsed.diet = stricterDiet(parsed.diet ?? "veg", "veg");
+        parsed.avoid.push("dairy", "egg");
+      }
+      i += 1;
+    } else if (CHEAPEST_WORDS.has(word)) {
+      parsed.cheapestFirst = true;
+      i += 1;
     } else if (pair && Object.hasOwn(SPICE_WORDS, pair)) {
       applySpice(parsed, SPICE_WORDS[pair]);
       i += 2;
@@ -253,6 +279,7 @@ export function parseQuery(text: string, restaurantBaseNames: ReadonlySet<string
   }
 
   parsed.cuisines = [...cuisines];
+  if (parsed.diet) parsed.nonVeg = false; // "veg and non veg": the stricter reading is the safe one
   return parsed;
 }
 

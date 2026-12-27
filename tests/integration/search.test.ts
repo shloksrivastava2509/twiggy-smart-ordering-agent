@@ -721,7 +721,7 @@ describe("ETA ladder and the user's own limit", () => {
     expect(result.eta_tier_used).toBeNull();
     const etas = returnedDishes(result).map((x) => x.dish.eta_minutes);
     expect(Math.min(...etas)).toBeGreaterThan(50);
-    expect(result.sorted_by).toMatch(/^ETA/);
+    expect(result.sorted_by).toMatch(/^within the saved budget first, then ETA/);
     expect(result.notes.join(" ")).toMatch(/Nothing arrives within 50 min/);
     expect(result.next_step).toMatch(/Ask the user before ordering/);
   });
@@ -764,7 +764,7 @@ describe("output shape, sorting and constraints", () => {
     for (let i = 1; i < result.restaurants.length; i++) {
       expect(before(key(result.restaurants[i - 1].matching_dishes[0]), key(result.restaurants[i].matching_dishes[0]))).toBe(true);
     }
-    expect(result.sorted_by).toMatch(/^rating/);
+    expect(result.sorted_by).toMatch(/^within the saved budget first, then rating/);
   });
 
   it("every description in results went through the sanitiser", async () => {

@@ -6,6 +6,7 @@ import type { z } from "zod";
 import { safeErrorMessage } from "@/lib/db/safe-error";
 import type { Ctx } from "@/lib/domain/context";
 import { isDomainError } from "@/lib/domain/errors";
+import { hasNul } from "@/lib/domain/plain-text";
 import { addToCart, viewCart } from "@/lib/domain/cart";
 import { placeOrder, previewOrder } from "@/lib/domain/checkout";
 import { getMenu } from "@/lib/domain/menu";
@@ -91,6 +92,9 @@ function defineTool<I extends z.ZodObject, O extends z.ZodObject>(def: {
     annotations: def.annotations,
 
     async run(ctx, input) {
+      if (hasNul(input)) {
+        return toolError("INVALID_INPUT", "Invalid arguments: text cannot contain the character U+0000.", "Fix the arguments and call again.");
+      }
       // Unknown keys are dropped here; a missing input counts as {}.
       const parsed = def.inputSchema.safeParse(withoutNulls(input));
       if (!parsed.success) {

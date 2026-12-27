@@ -5,6 +5,7 @@
 import { NextResponse } from "next/server";
 import { safeErrorMessage } from "@/lib/db/safe-error";
 import { DomainError, isDomainError, type ErrorCode } from "@/lib/domain/errors";
+import { hasNul } from "@/lib/domain/plain-text";
 
 const STATUS_BY_CODE: Partial<Record<ErrorCode, number>> = {
   INVALID_INPUT: 400,
@@ -39,9 +40,12 @@ export function errorResponse(err: unknown): NextResponse {
 
 /** The parsed JSON body. Malformed JSON is the client's mistake (400), not a 500. */
 export async function readJson(req: Request): Promise<unknown> {
+  let body: unknown;
   try {
-    return await req.json();
+    body = await req.json();
   } catch {
     throw new DomainError("INVALID_INPUT", "The request body must be valid JSON.", "Send a JSON object.");
   }
+  if (hasNul(body)) throw new DomainError("INVALID_INPUT", "Text cannot contain the character U+0000.", "Fix the text and send it again.");
+  return body;
 }

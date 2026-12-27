@@ -49,6 +49,8 @@ export type EffectiveConstraints = {
   etaLimitMinutes: number;
   /** True if etaLimitMinutes came from this request; search then tries it as the first tier. */
   etaLimitFromRequest: boolean;
+  /** True if the user never set a time limit, so etaLimitMinutes is our own default. */
+  etaLimitIsDefault: boolean;
   notes: string[];
 };
 
@@ -161,6 +163,7 @@ export async function loadConstraints(
     budgetMode: request.budget_mode ?? "flexible",
     etaLimitMinutes: requestEta ?? row.eta_cap_minutes ?? DEFAULT_ETA_CAP_MINUTES,
     etaLimitFromRequest: requestEta !== null,
+    etaLimitIsDefault: requestEta === null && row.eta_cap_minutes === null,
     notes,
   };
 }
@@ -171,6 +174,7 @@ export function appliedSummary(c: EffectiveConstraints) {
     diet: c.diet,
     allergens: c.allergens.known,
     unverified_allergens: c.allergens.unverifiable,
+    saved_budget: c.budgetInr,
     max_total: c.maxTotal,
     budget_mode: c.maxTotal === null ? null : c.budgetMode,
     eta_limit_used: c.etaLimitMinutes,

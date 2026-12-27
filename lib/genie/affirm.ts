@@ -21,7 +21,7 @@ const YES_WORDS = new Set([
  */
 const FILLER_WORDS = new Set([
   "please", "pls", "plz", "it", "the", "order", "go", "do", "de", "dedo", "now", "then", "bhai", "bhaiya",
-  "sir", "done", "fine", "hai", "h", "hain", "abhi", "toh", "to", "i", "we", "and",
+  "sir", "done", "fine", "mangwa", "bhej", "hai", "h", "hain", "abhi", "toh", "to", "i", "we", "and",
   "दो", "दें", "है", "ऑर्डर", "भाई", "अभी",
 ]);
 

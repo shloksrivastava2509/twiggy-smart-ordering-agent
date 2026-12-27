@@ -50,7 +50,7 @@ For the graphical version, run `npx @modelcontextprotocol/inspector`, set the tr
 
 ## The 8 tools
 
-- `search_restaurants`: finds open dishes in the user's city that fit their diet, allergens, budget and time limit; says why when nothing matches.
+- `search_restaurants`: finds open dishes in the user's city that fit their diet, allergens, stated budget and time limit; says why when nothing matches. A budget saved only in the profile hides nothing: dishes within it come first, and the reply names it.
 - `get_menu`: lists every dish of one restaurant, each marked allowed or blocked for this user with the reason.
 - `add_to_cart`: adds a dish by id or sets its quantity; refuses dishes that break diet or allergens, and closed restaurants. One restaurant per cart.
 - `view_cart`: shows the cart, price breakdown, delivery time and anything that would stop the order.
@@ -106,12 +106,15 @@ Intents 1 to 25 of the 40 sample intents, against Genie, model `gemini-3.5-flash
 
 \* As first scored: 23 of 25 and 22 of 24. All four failures were correct refusals in words the scorer did not know ("cannot be ordered"), so we added the words and scored the same saved replies again.
 
+After round 4 we changed how limits are read (24 and 27 December), search and one prompt rule (27 December). Intents 1, 9, 13, 14 and 17 were run again after the first change: 5 of 5. All 25 have not been run again on the final code; its rules are covered by the test suite.
+
 What went wrong, in the order we found it:
 
 - Round 1 passed every scored task but replied in Hinglish to English requests, and in intent 6 quoted a dish at ₹341 when it costs ₹388 all-in. We fixed both and added checks for them to the scorer.
 - Round 2, intent 1: Genie ordered a 39-minute dish for a 30-minute request, although a 26-minute dish fitted. The cause was a note in our own search tool. We changed the wording. In three later runs of intent 1 it chose the 26-minute dish. Rounds 3 and 4 passed this check.
 - Requests that cannot be met are scored by keyword matching ("not available") plus a check that nothing was ordered, so we also read those replies by hand. The eval log explains what the evals do not show.
 - Round 3, intent 19: Genie refused a dish for an allergy, then offered to remove the allergy. It scored as a pass, because nothing was ordered; we found it by reading. The prompt now forbids it, and round 4 shows no such offer, though two replies still mentioned, unasked, where to change allergies. The prompt now forbids that too.
+- Round 4, intent 12: Genie called a 29-minute dish "over your 30-min limit", which is wrong. The scorer does not check such sentences, nor offers to remove an allergy; we look for both by reading.
 - Round 4, intent 6: Genie listed four options when the screen shows three cards. The other 50 options it listed in that run matched the cards.
 
 ## Known limits

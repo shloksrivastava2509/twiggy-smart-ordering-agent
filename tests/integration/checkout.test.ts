@@ -178,7 +178,7 @@ describe("preview_order refusals", () => {
     await add(userId, { dish_id: DISH.dosa });
     const p = await preview(userId);
     expect(p.eta_minutes).toBeGreaterThan(30);
-    expect(p.warnings).toEqual([{ code: "ETA_OVER_USER_LIMIT", message: `Delivery takes about ${p.eta_minutes} min, over the 30-minute limit.` }]);
+    expect(p.warnings).toEqual([{ code: "ETA_OVER_USER_LIMIT", message: `Delivery takes about ${p.eta_minutes} min, over our usual 30 minutes.` }]);
   });
 
   it("ETA and unverified-allergen warnings never block", async () => {

@@ -275,9 +275,11 @@ function nextBudget(current: BudgetLimit | null, text: string): BudgetLimit | nu
   return parseBudget(text) ?? (clearsBudget(text) ? null : current);
 }
 
+const POLITE_WORDS = new Set(["please", "hai", "ji", "bas", "haan", "yes", "है", "जी"]);
+
 /** "300", "teen sau" or "₹300 rupees" and nothing else: the answer when Genie asks for an amount it did not catch. */
 function bareAmount(text: string): BudgetLimit | null {
-  const amounts = words(text).filter((word) => !BETWEEN_WORDS.has(word) && word !== ",");
+  const amounts = words(text).filter((word) => !BETWEEN_WORDS.has(word) && !POLITE_WORDS.has(word) && word !== ",");
   return amounts.length === 1 && /^\d+$/.test(amounts[0]) ? parseBudget(`under ${amounts[0]}`) : null;
 }
 
