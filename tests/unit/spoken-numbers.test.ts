@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { joinResults } from "@/components/voice/listener";
+import { repairHeard } from "@/components/voice/heard";
+import { parseBudget } from "@/lib/domain/stated-limits";
+import { acceptedPrice } from "@/lib/genie/session";
+
+describe("amounts said in words", () => {
+  it.each([
+    ["kuch spicy veg khana teen sau ke andar", 300, "flexible"],
+    ["teen sau pachaas rupaye ke andar", 350, "flexible"],
+    ["sirf dhai sau", 250, "strict"],
+    ["ek hazaar ke andar", 1000, "flexible"],
+    ["under three hundred", 300, "flexible"],
+    ["तीन सौ के अंदर", 300, "flexible"],
+    ["paanch sau se zyada nahi", 500, "strict"],
+  ])("%s", (text, maxTotal, mode) => {
+    expect(parseBudget(text)).toEqual({ maxTotal, mode });
+  });
+
+  it("accepts a price said in words", () => {
+    expect(acceptedPrice("teen sau chalega")).toBe(300);
+  });
+
+  it.each(["do biryani", "mujhe do", "sirf teen", "mausau ke andar"])("%s is no amount", (text) => {
+    expect(parseBudget(text)).toBeNull();
+  });
+});
+
+describe("misheard sau", () => {
+  it.each([
+    ["teen jau ke andar", "teen sau ke andar"],
+    ["kuch spicy Teen jo ke andar", "kuch spicy Teen sau ke andar"],
+    ["chaar so rupaye tak", "chaar sau rupaye tak"],
+    ["3 jau", "3 sau"],
+  ])("%s becomes %s", (heard, said) => {
+    expect(repairHeard(heard)).toBe(said);
+  });
+
+  it.each(["mujhe do jo spicy ho", "do jo sabse sasta ho", "teen sau ke andar", "so give me two", "haan do"])("%s is left alone", (text) => {
+    expect(repairHeard(text)).toBe(text);
+  });
+
+  it("is repaired in the words on screen while the user is still speaking", () => {
+    const heard = [Object.assign([{ transcript: "teen jau" }], { isFinal: false })];
+    expect(joinResults(heard)).toEqual({ text: "teen sau", final: false });
+  });
+});
