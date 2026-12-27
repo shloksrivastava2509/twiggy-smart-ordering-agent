@@ -1,0 +1,20 @@
+# Secrets
+.env*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+.next/
+.vercel/
+
+.DS_Store
+
+# Scaffolding
+next-env.d.ts
+*.tsbuildinfo
+
+# Original dataset (copied to data/)
+1797832421911-twiggy_genie_v1/
+
+# Personal Claude Code settings
+.claude/settings.local.json
