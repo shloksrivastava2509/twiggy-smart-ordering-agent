@@ -1,0 +1,61 @@
+/* system.md 2.2, spacing from previews/account.html (.f, .help, .msg, .optional). */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.optional {
+  margin-left: 6px;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.hint {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.error {
+  display: flex;
+  gap: var(--s2);
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.errorIcon {
+  flex: none;
+  margin-top: 2px;
+  translate: 0 calc(-1 * var(--cap-shift));
+  color: var(--danger);
+}
+
+/* The box shared by text inputs and selects. */
+.box {
+  width: 100%;
+  min-height: 52px;
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--bg);
+  font-size: 17px;
+}
+
+@media (hover: hover) {
+  .box:hover {
+    border-color: var(--muted);
+  }
+}
+
+.box.invalid {
+  border: var(--bw-strong) solid var(--danger);
+}

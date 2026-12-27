@@ -1,0 +1,159 @@
+/* system.md 2.1, with padding from previews/account.html. */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  padding: 0 var(--s4);
+  border-radius: var(--r);
+  text-align: center;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.lg {
+  min-height: 60px;
+}
+
+.md {
+  min-height: 52px;
+}
+
+.sm {
+  min-height: 44px;
+}
+
+/* ---- Looks ---- */
+
+.primary {
+  border: 0;
+  background: var(--lime);
+  color: var(--ink);
+  font-family: var(--display);
+  font-stretch: 75%;
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.primary.lg {
+  padding: 0 28px;
+  font-size: 24px;
+}
+
+.primary.sm {
+  font-size: 19px;
+}
+
+.secondary {
+  padding: 0 18px;
+  border: var(--bw-strong) solid var(--line-strong);
+  background: transparent;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.secondary.sm {
+  padding: 0 14px;
+}
+
+.strong-outline {
+  min-height: 52px;
+  border: var(--bw-strong) solid var(--text);
+  background: transparent;
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.danger {
+  min-height: 48px;
+  border: var(--bw-strong) solid var(--danger);
+  background: transparent;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.quiet {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.pill {
+  min-height: 44px;
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: transparent;
+  font-weight: 600;
+  padding-top: calc(2 * var(--cap-shift));
+}
+
+.pill svg {
+  translate: 0 calc(-1 * var(--cap-shift));
+}
+
+/* ---- States ---- */
+
+/* Hover only where there is a pointer, so a tap on a phone does not leave it stuck. */
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    background: var(--lime-press);
+  }
+
+  .secondary:hover:not(:disabled),
+  .strong-outline:hover:not(:disabled),
+  .danger:hover:not(:disabled),
+  .pill:hover {
+    background: var(--surface-2);
+  }
+
+  .quiet:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+}
+
+.primary:active:not(:disabled) {
+  background: var(--lime-press);
+}
+
+.secondary:active:not(:disabled),
+.strong-outline:active:not(:disabled),
+.danger:active:not(:disabled),
+.pill:active {
+  background: var(--surface-2);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.button[aria-busy="true"] {
+  cursor: progress;
+}
+
+/* Busy label: both labels share one cell; the one not in use is invisible. */
+.labels {
+  display: inline-grid;
+}
+
+.labels > * {
+  grid-area: 1 / 1;
+}
+
+.hidden {
+  visibility: hidden;
+}
+
+/* Capitals centred: where the browser supports text-box, the label's box is trimmed to
+   the capitals (above) and the baseline (below), so the button centres the capitals.
+   Anek's own line box puts them about 3px high. Browsers without it keep that look. */
+.label,
+.labels > * {
+  text-box: trim-both cap alphabetic;
+}

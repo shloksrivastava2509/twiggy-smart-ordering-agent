@@ -1,0 +1,34 @@
+.diet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.veg {
+  --mark: var(--veg);
+}
+
+.nonveg {
+  --mark: var(--nonveg);
+}
+
+.egg {
+  --mark: var(--egg);
+}
+
+.mark {
+  flex: none;
+  translate: 0 calc(-1 * var(--cap-shift));
+}
+
+/* White, not a token: the backing square is part of the regulatory mark. */
+.square {
+  fill: #fff;
+  stroke: var(--mark);
+  stroke-width: 1.6;
+}
+
+.symbol {
+  fill: var(--mark);
+}

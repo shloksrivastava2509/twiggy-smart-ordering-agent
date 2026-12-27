@@ -1,0 +1,26 @@
+/* From the tile body in genie-demo.html (.tall, .okl). Separators are gaps, not typed
+   middle dots, because Anek's dot sits tight (direction.md section 6). */
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  font-size: 14.5px;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.absent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  white-space: nowrap;
+}
+
+.icon {
+  flex: none;
+  translate: 0 calc(-1 * var(--cap-shift));
+}

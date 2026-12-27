@@ -1,0 +1,13 @@
+/* previews/account.html, textarea.in. The box border and colours come from Field.module.css. */
+
+.textarea {
+  display: block;
+  min-height: 96px;
+  padding: var(--s3) var(--s4);
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.textarea::placeholder {
+  color: var(--muted);
+}

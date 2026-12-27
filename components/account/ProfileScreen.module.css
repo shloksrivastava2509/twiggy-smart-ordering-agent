@@ -1,0 +1,255 @@
+/* specs/profile.md, with sizes from previews/account.html (.sec, .code, .token, .savebar, .addr). */
+
+/* The form takes focus only so focus has somewhere to rest after Save or Discard; it is not a control. */
+.form:focus {
+  outline: none;
+}
+
+/* As wide as the page, so the save bar is too. The sections keep the forms' reading width. */
+form.form {
+  max-width: none;
+}
+
+/* ---- Sections ---- */
+
+.section {
+  max-width: 640px;
+  margin-bottom: 40px;
+  padding-bottom: 40px;
+  border-bottom: var(--bw) solid var(--line);
+}
+
+.lastSection {
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.heading {
+  margin-bottom: var(--s4);
+  font-size: 30px;
+  line-height: 1;
+}
+
+.sub {
+  max-width: 56ch;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ---- Account ---- */
+
+.email {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.emailText {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+/* ---- MCP ---- */
+
+.code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.codeText {
+  flex: 1;
+  min-width: 0;
+  padding: 10px var(--s3);
+  border-radius: var(--r);
+  background: var(--surface-2);
+  font: 400 14px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.inlineCode {
+  font-family: var(--mono);
+}
+
+.token {
+  width: 100%;
+  min-height: 72px;
+  padding: var(--s3) 14px;
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface-2);
+  font: 400 14px/1.5 var(--mono);
+  resize: none;
+  overflow-wrap: anywhere;
+  word-break: break-all; /* a token has no spaces; break it anywhere so it never runs off the box */
+}
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  font-size: 15px;
+}
+
+.confirmButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+/* ---- Save bar ---- */
+
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+  margin: 0 calc(-1 * var(--s7));
+  padding: var(--s3) var(--s7);
+  border-top: var(--bw) solid var(--line-strong);
+  background: var(--surface-2);
+  animation: rise 200ms var(--settle);
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.barText {
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-weight: 600;
+}
+
+.barButtons {
+  margin-left: auto;
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+}
+
+.barProblem {
+  align-items: flex-start;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.barProblem a {
+  font-weight: 600;
+}
+
+.barIcon {
+  flex: none;
+  margin-top: 2px;
+  translate: 0 calc(-1 * var(--cap-shift));
+  color: var(--danger);
+}
+
+/* ---- Header address ---- */
+
+.address {
+  min-width: 0;
+  max-width: 300px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  font-weight: 600;
+}
+
+.pin {
+  flex: none;
+}
+
+.addressText {
+  padding-top: calc(2 * var(--cap-shift));
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.backShort {
+  display: none;
+}
+
+@media (max-width: 420px) {
+  .backLong {
+    display: none;
+  }
+
+  .backShort {
+    display: inline;
+  }
+}
+
+/* ---- Loading and load failed ---- */
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.placeholder {
+  display: block;
+  width: min(100%, 320px);
+  height: 16px;
+  border-radius: var(--r-chip);
+  background: var(--surface-2);
+}
+
+.placeholderShort {
+  width: min(60%, 200px);
+}
+
+.skeletonEyebrow {
+  display: block;
+  width: 200px;
+  height: 16px;
+  border-radius: var(--r-chip);
+  background: var(--surface-2);
+}
+
+.failed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+@media (max-width: 900px) {
+  .heading {
+    font-size: 26px;
+  }
+
+  .bar {
+    margin: 0 calc(-1 * var(--s4));
+    padding: var(--s3) var(--s4);
+  }
+
+  .address {
+    max-width: none;
+  }
+}

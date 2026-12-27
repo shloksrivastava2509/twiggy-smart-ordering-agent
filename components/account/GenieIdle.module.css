@@ -1,0 +1,31 @@
+/* Colours from genie.svg's notes, as tokens: lime body, ink face and outlines, text and muted handi. */
+
+.lime {
+  fill: var(--lime);
+}
+
+.ink {
+  fill: var(--ink);
+}
+
+/* The ink outline is painted under the fill, so the arms read against the body. */
+.arm {
+  fill: var(--lime);
+  stroke: var(--ink);
+  stroke-width: 3;
+  paint-order: stroke;
+}
+
+.handi {
+  fill: var(--text);
+}
+
+.shade {
+  fill: var(--muted);
+}
+
+.band {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}

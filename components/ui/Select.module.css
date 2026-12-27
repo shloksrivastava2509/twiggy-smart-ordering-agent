@@ -1,0 +1,24 @@
+.wrap {
+  position: relative;
+}
+
+.select {
+  appearance: none;
+  padding: calc(2 * var(--cap-shift)) 44px 0 var(--s4);
+  cursor: pointer;
+}
+
+.select:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Drawn over the box's right end; clicks pass through to the select. */
+.chevron {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--muted);
+  pointer-events: none;
+}

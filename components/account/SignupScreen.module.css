@@ -1,0 +1,19 @@
+/* The numbered list in the sign-up panel (previews/account.html, .why). */
+
+.why {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reason {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: var(--s2);
+  font-size: 15px;
+}
+
+.number {
+  font: 500 12px/1.7 var(--mono);
+  color: var(--muted);
+}

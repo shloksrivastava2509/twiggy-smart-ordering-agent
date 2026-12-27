@@ -1,0 +1,85 @@
+/* system.md 2.4 (choice chips), from previews/account.html (.chips, .chip). */
+
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+}
+
+/* The real input covers the chip but is invisible; the face below shows its state. */
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.face {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: calc(2 * var(--cap-shift)) 14px 0;
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r);
+  font-size: 16px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.tick {
+  display: none;
+  translate: 0 calc(-1 * var(--cap-shift));
+}
+
+@media (hover: hover) {
+  .chip:hover .input:not(:checked, :disabled) + .face {
+    background: var(--surface-2);
+  }
+}
+
+.input:checked + .face {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--ink);
+}
+
+.input:checked + .face .tick {
+  display: block;
+}
+
+.input:focus-visible + .face {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+.input:disabled {
+  cursor: not-allowed;
+}
+
+.input:disabled + .face {
+  opacity: 0.45;
+}

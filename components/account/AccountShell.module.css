@@ -1,0 +1,153 @@
+/* specs/auth.md 2, with sizes from previews/account.html (.top, .shell, .panel, .col). */
+
+/* ---- Header ---- */
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: var(--header);
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  padding: 0 var(--s6);
+  border-bottom: var(--bw) solid var(--line);
+  background: var(--bg);
+}
+
+.home {
+  flex: none;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  text-decoration: none;
+  border-radius: var(--r);
+}
+
+.end {
+  margin-left: auto;
+  flex: none;
+  display: flex;
+  gap: var(--s2);
+  align-items: center;
+}
+
+/* ---- Panel beside the form ---- */
+
+.shell {
+  display: grid;
+  grid-template-columns: 440px minmax(0, 1fr);
+  min-height: calc(100dvh - var(--header));
+}
+
+.panel {
+  background: var(--surface);
+  border-right: var(--bw) solid var(--line);
+}
+
+/* Stays in place while the form scrolls. If the window is too short for it, the panel scrolls on its own. */
+.panelInner {
+  position: sticky;
+  top: var(--header);
+  height: calc(100dvh - var(--header));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  padding: var(--s8) var(--s7);
+}
+
+.eyebrow {
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-size: 56px;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 34ch;
+  font-size: 17px;
+  color: var(--muted);
+}
+
+.extra {
+  margin-top: var(--s4);
+  padding-top: var(--s4);
+  border-top: var(--bw) solid var(--line);
+}
+
+.genie {
+  flex: none;
+  margin-top: auto;
+  width: 120px;
+  height: 120px;
+}
+
+/* ---- Content column ---- */
+
+.column {
+  min-width: 0;
+  padding: var(--s8) var(--s7) 96px;
+}
+
+.column.flushBottom {
+  padding-bottom: 0;
+}
+
+.narrow > * {
+  max-width: 440px;
+}
+
+.medium > * {
+  max-width: 600px;
+}
+
+.wide > * {
+  max-width: 640px;
+}
+
+/* ---- Phones: one column, the panel is a heading block ---- */
+
+@media (max-width: 900px) {
+  .top {
+    gap: var(--s3);
+    padding: 0 var(--s4);
+  }
+
+  .shell {
+    display: block;
+    min-height: 0;
+  }
+
+  .panel {
+    border-right: 0;
+    border-bottom: var(--bw) solid var(--line);
+  }
+
+  .panelInner {
+    position: static;
+    height: auto;
+    overflow: visible;
+    padding: var(--s6) var(--s4);
+  }
+
+  .title {
+    font-size: 40px;
+  }
+
+  .extra,
+  .genie {
+    display: none;
+  }
+
+  .column {
+    padding: var(--s6) var(--s4) 64px;
+  }
+
+  .column.flushBottom {
+    padding-bottom: 0;
+  }
+}

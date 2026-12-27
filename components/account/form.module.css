@@ -1,0 +1,177 @@
+/* Shared by the three account forms. Sizes from previews/account.html (fieldset, legend,
+   .f, .row2, .tick, .after, .alert); colours and spacing are tokens. */
+
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A field focused after an error stops with its label clear of the sticky header, and
+   clear of the profile's save bar below, instead of sliding under them. */
+.form :where(input, select, textarea, button, a, [tabindex]) {
+  scroll-margin: calc(var(--header) + var(--s8)) 0 112px;
+}
+
+/* ---- Numbered questions (sign-up) ---- */
+
+.question {
+  min-width: 0;
+  margin: 0 0 40px;
+  padding: 0 0 40px;
+  border: 0;
+  border-bottom: var(--bw) solid var(--line);
+}
+
+.question:last-child {
+  margin-bottom: 0;
+  padding-bottom: var(--s6);
+  border-bottom: 0;
+}
+
+.legend {
+  padding: 0;
+}
+
+/* 16px from a question to its answers. Also reaches the legend inside a chip group, whose own margin is 6px. */
+.question legend {
+  margin-bottom: var(--s4);
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+}
+
+.number {
+  font: 500 12px/1 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.headingText {
+  font-size: 30px;
+  line-height: 1;
+}
+
+/* ---- Fields ---- */
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+/* Two fields side by side: budget and time, city and address, name and email. */
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s4);
+  align-items: start;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.help {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.tick {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: var(--s1);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.tick input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--lime);
+  translate: 0 calc(-1 * var(--cap-shift));
+  cursor: pointer;
+}
+
+/* A link that belongs to the error just above it ("Log in instead"), lined up with the error words. */
+.withLink {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldLink {
+  padding-left: var(--s6);
+  font-size: 14px;
+}
+
+.fieldLink a {
+  display: inline-block;
+  padding: 2px 0;
+  font-weight: 600;
+}
+
+/* ---- Error box at the top of a form ---- */
+
+.problem {
+  margin-bottom: var(--s7);
+  border-radius: var(--r);
+}
+
+.problemTitle {
+  font-weight: 600;
+}
+
+.problemLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+}
+
+.problemLinks a {
+  display: inline-block;
+  padding: 2px 0;
+  text-underline-offset: 3px;
+}
+
+/* ---- Submit and the line under it ---- */
+
+.submit {
+  align-self: flex-start;
+  width: min(100%, 320px);
+}
+
+.after {
+  margin-top: var(--s4);
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.after a {
+  color: var(--text);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .headingText {
+    font-size: 26px;
+  }
+
+  .submit {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}

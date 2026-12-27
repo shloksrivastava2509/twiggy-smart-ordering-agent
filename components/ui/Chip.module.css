@@ -1,0 +1,21 @@
+/* system.md 2.4 (fact chip). */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: calc(3px + var(--cap-shift)) 10px calc(3px - var(--cap-shift));
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r-chip);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere; /* a long allergen phrase wraps instead of overflowing */
+}
+
+@media (max-width: 900px) {
+  .chip {
+    font-size: 13px;
+  }
+}

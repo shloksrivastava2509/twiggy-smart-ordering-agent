@@ -1,0 +1,18 @@
+/* From the tracker and the signup question in the approved previews (.track, .state). */
+
+.card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  padding: var(--s6);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+@media (max-width: 900px) {
+  .card {
+    padding: var(--s4);
+  }
+}

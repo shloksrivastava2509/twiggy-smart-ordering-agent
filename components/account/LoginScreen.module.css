@@ -1,0 +1,8 @@
+.notice {
+  margin-bottom: var(--s6);
+}
+
+/* previews/account.html: 24px between the password and the button. */
+.submit {
+  margin-top: var(--s6);
+}

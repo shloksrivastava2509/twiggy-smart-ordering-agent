@@ -1,0 +1,46 @@
+/* From the header brand in genie-demo.html (.brand). */
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mark {
+  flex: none;
+}
+
+.tile {
+  fill: var(--lime);
+}
+
+.twig {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.leaf {
+  fill: var(--ink);
+}
+
+.word {
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  translate: 0 var(--cap-shift);
+}
+
+/* Phones: the tile alone (genie-demo.html and account.html hide the word at 900px).
+   Hidden like .sr-only, so screen readers still hear "Twiggy". */
+@media (max-width: 900px) {
+  .word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
