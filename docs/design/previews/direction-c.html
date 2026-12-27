@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Twiggy · Direction C · Night Board (design preview)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..100,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* ===== Direction C tokens (proposal, names are not final) ===== */
+:root{
+  --bg:#0B0B0A; --surface:#151513; --surface-2:#20201D; --line:#34342F; --line-strong:#7A7970;
+  --text:#F4F3EE; --muted:#A6A59C; --ink:#0B0B0A;
+  --lime:#C8F03C; --lime-press:#B4DC2A; --danger:#FF8A7A;
+  --mark-veg:#0B7A35; --mark-nonveg:#8B3A1A; --mark-egg:#8A5A00;
+  /* cuisine fields: no reds, browns or greens (India reads those as diet marks) */
+  --c-street:#F28A30; --c-north:#F5C142; --c-south:#EFE4CC; --c-biryani:#D9A066;
+  --c-chinese:#E4508A; --c-desserts:#F4B6C8; --c-seafood:#6FA3E0; --c-healthy:#9A80D6;
+  --font:"Anek Devanagari","Avenir Next","Mukta Mahee",system-ui,sans-serif;
+  --display:"Anek Devanagari","Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s7:32px; --s8:48px;
+  --r:10px; --r-lg:16px;
+  --header:60px;
+  --chrome:27px;
+  --spring:cubic-bezier(.2,.9,.25,1.15);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.45 var(--font);font-stretch:100%;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+svg{flex:none}
+.ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mark{width:16px;height:16px;vertical-align:-3px}
+.cond{font-family:var(--display);font-stretch:75%;font-weight:800;text-transform:uppercase;letter-spacing:.005em}
+.eyebrow{font:500 11.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+.preview-note{font:500 12px/1.4 system-ui,sans-serif;background:#ECECEC;color:#333;padding:6px 16px;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+
+/* ===== Header ===== */
+.top{height:var(--header);display:flex;align-items:center;gap:var(--s4);padding:0 var(--s6);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand .tile{width:34px;height:34px;border-radius:9px;background:var(--lime);display:grid;place-items:center}
+.brand .tile svg{width:24px;height:24px}
+.brand .word{font-size:28px;line-height:1;letter-spacing:.02em}
+.addr{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--surface-2);border:0;min-width:0;max-width:380px}
+.addr span{color:var(--muted);font-size:14px}
+.addr b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:6px;margin-left:auto}
+.chips li{display:flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:6px;padding:3px 10px;font-size:14px;white-space:nowrap}
+.me{width:40px;height:40px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-strong);font-weight:600}
+
+/* ===== Desktop split: conversation | board ===== */
+/* --chrome is the height of the preview note above the app; it is 0 in the product */
+.split{display:grid;grid-template-columns:440px minmax(0,1fr);height:calc(100dvh - var(--header) - var(--chrome,0px));min-height:600px}
+.chat{background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.log{flex:1;overflow:auto;padding:var(--s6) var(--s6) var(--s4);display:flex;flex-direction:column;gap:var(--s6)}
+.u{align-self:flex-end;max-width:85%;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.u p{background:var(--text);color:var(--ink);padding:10px 15px;border-radius:16px 16px 4px 16px;font-size:17px;font-weight:500;line-height:1.35}
+.u time,.g time{font-size:12.5px;color:var(--muted)}
+.g{display:flex;flex-direction:column;gap:var(--s3)}
+.g-who{display:flex;align-items:center;gap:8px}
+.g-who .tile{width:22px;height:22px;border-radius:6px;background:var(--lime);display:grid;place-items:center}
+.g-who .tile svg{width:15px;height:15px}
+.g-who b{font-size:13px;letter-spacing:.08em}
+.g-say{font-size:17px;line-height:1.5}
+
+/* console trace */
+.console{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:6px 0}
+.console li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:2px 10px;padding:8px 14px;animation:up .25s ease-out both}
+.console li:nth-child(2){animation-delay:.06s}.console li:nth-child(3){animation-delay:.12s}.console li:nth-child(4){animation-delay:.18s}
+.console li + li{border-top:1px dashed var(--line)}
+.console .ok{width:18px;height:18px;margin-top:2px;color:var(--text)}
+.console .lbl{font-weight:600;font-size:15px;line-height:1.35}
+.console .res{grid-column:2;color:var(--muted);font-size:14px}
+.console .fn{grid-column:2;font:400 11.5px/1.5 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.console .ms{font:400 11.5px/1.9 var(--mono);color:var(--muted)}
+.toboard{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);text-decoration:none;font-weight:600}
+.toboard:hover{background:var(--surface-2)}
+.inline{display:none}
+
+/* composer */
+.dock{border-top:1px solid var(--line);background:var(--surface);padding:var(--s3) var(--s6) var(--s4)}
+.composer{display:flex;gap:var(--s2);align-items:center}
+.lang{min-width:52px;min-height:44px;border-radius:var(--r);border:1px solid var(--line-strong);background:transparent;font-weight:600;font-size:14px}
+.field{flex:1;min-width:0;min-height:52px;border-radius:var(--r);border:1px solid var(--line-strong);background:var(--bg);padding:0 var(--s4);font-size:17px}
+.field::placeholder{color:var(--muted)}
+.mic{width:60px;height:60px;border-radius:50%;border:0;background:var(--lime);color:var(--ink);display:grid;place-items:center;position:relative;flex:none}
+.mic .ico{width:26px;height:26px;stroke-width:2.2}
+.send{width:52px;height:52px;border-radius:var(--r);border:1px solid var(--line-strong);background:transparent;display:grid;place-items:center}
+.field:placeholder-shown ~ .send{display:none}
+.trayfold{display:none}
+
+/* ===== Board ===== */
+.board{overflow:auto;min-height:0;display:flex;flex-direction:column}
+.board-inner{padding:var(--s7) var(--s7) var(--s7);display:flex;flex-direction:column;gap:var(--s8);flex:1}
+.bhead{display:flex;flex-direction:column;gap:var(--s3)}
+.bhead h2{font-size:56px;line-height:.92}
+.applied{display:flex;flex-wrap:wrap;gap:6px}
+.applied li{display:flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:6px;padding:3px 10px;font-size:14px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--s4);container-type:inline-size}
+
+.tile-card{background:var(--surface);border-radius:var(--r-lg);overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);animation:up .3s ease-out both}
+.tile-card:nth-child(2){animation-delay:.05s}.tile-card:nth-child(3){animation-delay:.1s}
+.field-block{background:var(--field);color:var(--ink);padding:var(--s4) var(--s4) var(--s4);min-height:190px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;gap:var(--s2)}
+.cuisine{font:500 11.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.tprice{grid-column:2;grid-row:1 / span 2;align-self:start;background:var(--ink);color:var(--text);border-radius:8px;padding:6px 10px;text-align:right;line-height:1}
+.tprice b{display:block;font-family:var(--display);font-stretch:75%;font-weight:800;font-size:30px}
+.tprice small{font:500 10.5px var(--mono);letter-spacing:.06em;color:var(--muted)}
+.tname{grid-column:1 / -1;grid-row:3;font-size:50px;line-height:.9}
+.tname small{display:block;font-size:.5em;line-height:1.1;margin-top:4px}
+.tbody{padding:var(--s4);display:flex;flex-direction:column;gap:10px;flex:1}
+.trest{color:var(--muted);font-size:14.5px}
+.tfacts{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:600;font-size:14.5px;align-items:center}
+.tfacts li{display:inline-flex;align-items:center;gap:6px}
+.heat{display:inline-flex;gap:2px}
+.heat i{width:12px;height:8px;border-radius:2px;border:1.5px solid var(--text)}
+.heat i.on{background:var(--text)}
+.tall{font-size:14.5px}
+.tall b{font-weight:600}
+.okl{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.tsplit{font-size:13px;color:var(--muted)}
+.tadd{margin-top:auto;min-height:48px;border-radius:var(--r);border:0;background:var(--lime);color:var(--ink);font-family:var(--display);font-stretch:75%;font-weight:800;font-size:19px;letter-spacing:.03em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.tadd:hover{background:var(--lime-press)}
+.tadd.on{background:transparent;color:var(--text);border:1.5px solid var(--line-strong)}
+
+/* bill panel */
+.bill{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);overflow:hidden;scroll-margin-top:20px}
+.bill-l{padding:var(--s6);display:flex;flex-direction:column;gap:var(--s4)}
+.bill-r{padding:var(--s6);background:var(--surface-2);display:flex;flex-direction:column;gap:var(--s4)}
+.bill h3{font-size:40px;line-height:.95}
+.bill-sub{color:var(--muted)}
+.rows{width:100%;border-collapse:collapse}
+.rows th,.rows td{padding:7px 0;text-align:left;font-weight:400;vertical-align:top}
+.rows td{text-align:right;white-space:nowrap}
+.rows .it th{font-weight:600}
+.rows .it .qn{color:var(--muted);font-weight:400}
+.rows .it .fine{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.rows .s1 th,.rows .s1 td{border-top:1px solid var(--line-strong);padding-top:var(--s3)}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px var(--s4);font-size:14.5px}
+.meta dt{color:var(--muted)}
+.meta dd{font-weight:600}
+.small{font-size:13.5px;color:var(--muted)}
+.bigtotal{font-size:96px;line-height:.85;letter-spacing:-.01em}
+.bt-split{color:var(--muted);font-size:14px}
+.checks{display:flex;flex-direction:column;gap:6px}
+.checks li{display:flex;gap:8px;align-items:flex-start;font-size:15px}
+.checks li svg{margin-top:2px}
+.checks b{font-weight:600}
+.yes{min-height:60px;border:0;border-radius:var(--r);background:var(--lime);color:var(--ink);font-family:var(--display);font-stretch:75%;font-weight:800;font-size:24px;letter-spacing:.02em;text-transform:uppercase;transition:transform .1s}
+.yes:hover{background:var(--lime-press)}
+.yes:active{transform:scale(.98)}
+.no{min-height:52px;border-radius:var(--r);border:1.5px solid var(--line-strong);background:transparent;font-weight:600;font-size:16px}
+.hint{font-size:14.5px}
+.hint q{font-weight:600}
+
+/* tray = cart, docked to the bottom of the board */
+.tray{position:sticky;bottom:0;background:var(--surface-2);border-top:1px solid var(--line-strong);padding:var(--s3) var(--s7);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--s6);align-items:center;animation:trayin .32s var(--spring) both;z-index:5}
+.tray-h{display:flex;flex-direction:column}
+.tray-h h2{font-size:30px;line-height:.9}
+.tray-h span{color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tray-h .tray-mid{display:none;color:var(--text);font-weight:600}
+.tray-items{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.tray-items li{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:3px 3px 3px 10px}
+.tray-items .nm{font-weight:600;white-space:nowrap}
+.tray-items .pr{color:var(--muted)}
+.stp{display:inline-flex;align-items:center;border:1px solid var(--line-strong);border-radius:8px}
+.stp button{width:32px;height:32px;border:0;background:none;font-size:18px;line-height:1;color:var(--text)}
+.stp output{min-width:18px;text-align:center;font-weight:600}
+.tray-sum{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.tray-sum .tt{font-size:40px;line-height:.9}
+.tray-sum small{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.waiting{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;white-space:nowrap}
+.blip{width:10px;height:10px;border-radius:50%;background:var(--lime);animation:blip 1.4s ease-in-out infinite}
+
+/* ===== States band ===== */
+.states{border-top:1px solid var(--line);padding:var(--s8) var(--s6) 72px;background:#121210}
+.states-inner{max-width:1280px;margin:0 auto}
+.states h2{font-size:48px;line-height:.95}
+.states-inner > p{color:var(--muted);margin-top:8px}
+.state-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:var(--s6);margin-top:var(--s7);align-items:start}
+.state{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s6);display:flex;flex-direction:column;gap:var(--s4)}
+.sysline{display:flex;gap:8px;align-items:flex-start;background:var(--surface-2);border-radius:var(--r);padding:10px 12px;font-size:14.5px}
+.track-word{font-size:64px;line-height:.88}
+.segs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.segs li{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.segs li::before{content:"";height:10px;border-radius:3px;background:var(--surface-2);border:1px solid var(--line-strong)}
+.segs li.done::before{background:var(--lime);border-color:var(--lime);transform-origin:left;animation:seg .4s ease-out both}
+.segs li.done:nth-child(2)::before{animation-delay:.15s}
+.segs b{font-weight:600;line-height:1.15}
+.segs span{color:var(--muted)}
+.segs li.todo b{color:var(--muted);font-weight:400}
+.cancel{min-height:48px;border-radius:var(--r);border:1.5px solid var(--danger);color:var(--danger);background:transparent;font-weight:600;padding:0 var(--s4)}
+.listen-box{background:var(--surface-2);border-radius:var(--r-lg);padding:var(--s4);display:flex;flex-direction:column;gap:var(--s3)}
+.listen-top{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
+.bars{display:inline-flex;gap:3px;align-items:center;height:22px}
+.bars i{width:4px;height:22px;border-radius:2px;background:var(--lime);transform-origin:center;animation:lvl 1s ease-in-out infinite}
+.bars i:nth-child(2){animation-delay:.15s}.bars i:nth-child(3){animation-delay:.3s}.bars i:nth-child(4){animation-delay:.45s}.bars i:nth-child(5){animation-delay:.6s}
+.interim{font-size:26px;line-height:1.4;font-weight:600}
+.interim .tail{color:var(--muted);font-weight:400}
+.mic.stop .sq{width:20px;height:20px;border-radius:4px;background:var(--ink)}
+.q{font-size:52px;line-height:.92}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);border:0;padding:0;margin:0}
+.opt{position:relative;display:flex;flex-direction:column;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-height:96px;cursor:pointer}
+.opt input{position:absolute;opacity:0}
+.opt b{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700}
+.opt span{font-size:13.5px;color:var(--muted);line-height:1.35}
+.opt:has(input:checked){background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.opt:has(input:checked) span{color:#2B3310}
+.opt:has(input:focus-visible){outline:3px solid var(--lime);outline-offset:3px}
+.go{min-height:56px;border:0;border-radius:var(--r);background:var(--text);color:var(--ink);font-family:var(--display);font-stretch:75%;font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.03em}
+
+/* motion */
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes trayin{from{transform:translateY(100%)}to{transform:none}}
+@keyframes blip{50%{opacity:.3}}
+@keyframes seg{from{transform:scaleX(0)}}
+@keyframes lvl{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== Responsive ===== */
+@media (max-width:1240px){
+  .chips{display:none}
+  .addr{margin-left:auto}
+  .split{grid-template-columns:380px minmax(0,1fr)}
+  .bill{grid-template-columns:1fr}
+  .bigtotal{font-size:80px}
+  .tray{grid-template-columns:minmax(0,1fr) auto;padding:var(--s3) var(--s6)}
+  .tray-items{display:none}
+  .tray-mid{display:block!important}
+}
+@media (max-width:900px){
+  :root{--header:56px}
+  .top{padding:0 var(--s4);gap:var(--s3)}
+  .brand .word{display:none}
+  .addr{flex:1;max-width:none;margin-left:0}
+  .addr span{display:none}
+  .split{display:block;height:auto;min-height:0}
+  .board{display:none}
+  .chat{border-right:0;min-height:calc(100dvh - var(--header))}
+  .log{overflow:visible;padding:var(--s5) var(--s4) var(--s4)}
+  .toboard{display:none}
+  .inline{display:flex;flex-direction:column;gap:var(--s4)}
+  .inline .tiles{grid-template-columns:1fr}
+  .inline .field-block{min-height:120px}
+  .inline .tname{font-size:38px}
+  .inline .bill h3{font-size:30px}
+  .inline .bill-l,.inline .bill-r{padding:var(--s4)}
+  .inline .bigtotal{font-size:72px}
+  .inline .applied li{font-size:13px}
+  .dock{position:sticky;bottom:0;z-index:20;padding:var(--s2) var(--s4) var(--s3);display:flex;flex-direction:column;gap:var(--s2)}
+  .trayfold{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:0 var(--s4);border-radius:var(--r);background:var(--surface-2);border:1px solid var(--line-strong);text-align:left;width:100%}
+  .trayfold .tl{font-size:22px;line-height:1}
+  .trayfold .mid{flex:1;min-width:0;line-height:1.25;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trayfold .mid b{color:var(--text);font-weight:600;font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trayfold .tt{font-size:28px;line-height:1}
+  .mic{width:56px;height:56px}
+  .states{padding:var(--s7) var(--s4) var(--s8)}
+  .states h2{font-size:40px}
+}
+@media (max-width:400px){
+  .opts{grid-template-columns:1fr}
+  .q{font-size:44px}
+  .track-word{font-size:52px}
+  .segs li{font-size:11.5px}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mk-veg" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="2" fill="#fff" stroke="#0B7A35" stroke-width="1.6"/><circle cx="8" cy="8" r="3.6" fill="#0B7A35"/></symbol>
+    <symbol id="mk-nonveg" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="2" fill="#fff" stroke="#8B3A1A" stroke-width="1.6"/><path d="M8 4.3l3.9 7H4.1z" fill="#8B3A1A"/></symbol>
+    <symbol id="mk-egg" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="2" fill="#fff" stroke="#8A5A00" stroke-width="1.6"/><ellipse cx="8" cy="8.3" rx="2.9" ry="3.9" fill="#8A5A00"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+    <!-- Twiggy mark: a forked twig that is also a Y, with one leaf. Drawn in ink on a lime tile. -->
+    <symbol id="twig" viewBox="0 0 24 24"><path d="M12 22v-8.5M12 13.5C12 9.5 8.5 7.5 6.5 3M12 13.5c0-3.5 2.5-6 5.5-9.5" fill="none" stroke="#0B0B0A" stroke-width="2.6" stroke-linecap="round"/><path d="M14.3 9.4c.4-2.6 2.6-4.3 5.6-4.4-.3 2.8-2.6 4.6-5.6 4.4z" fill="#0B0B0A"/></symbol>
+  </defs>
+</svg>
+
+<div class="preview-note"><span>Design preview · Direction C, “Night Board” · static mock-up with sample data, not product code</span><a href="index.html">All directions</a></div>
+
+<header class="top">
+  <a class="brand" href="#" aria-label="Twiggy, home"><span class="tile" aria-hidden="true"><svg><use href="#twig"/></svg></span><span class="word cond" aria-hidden="true">Twiggy</span></a>
+  <button class="addr" type="button" aria-label="Delivery address: B-14, Lajpat Nagar II, Delhi. Change"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span>Deliver to</span><b>B-14, Lajpat Nagar II, Delhi</b></button>
+  <ul class="chips" aria-label="Your saved profile"><li><svg class="mark" aria-hidden="true"><use href="#mk-veg"/></svg>Veg</li><li>No peanut</li><li>₹2,000 / order</li></ul>
+  <button class="me" type="button" aria-label="Account: Aarav">AK</button>
+</header>
+
+<div class="split">
+  <!-- Conversation -->
+  <main class="chat" id="main">
+    <h1 class="sr-only">Chat with Genie</h1>
+    <div class="log" role="log" aria-label="Conversation with Genie">
+      <article class="u" aria-label="You said"><p lang="hi-Latn">Kuch spicy veg khana, 300 ke andar, no peanuts</p><time>12:40 pm</time></article>
+
+      <article class="g" aria-label="Genie replied">
+        <div class="g-who"><span class="tile" aria-hidden="true"><svg><use href="#twig"/></svg></span><b>GENIE</b><time>12:40 pm</time></div>
+        <ol class="console" aria-label="What Genie did">
+          <li><svg class="ico ok" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Searched restaurants in Delhi</span><span class="ms">0.6 s</span><span class="res">21 dishes at 6 restaurants fit</span><span class="fn">search_restaurants veg_only · min_spice 3 · avoid peanut · max_total 300</span></li>
+        </ol>
+        <p class="g-say" lang="hi-Latn">Ye teen try karo. Sab veg hain, kisi mein peanut nahi, aur dikhaye gaye daam mein GST aur ₹30 delivery pehle se jude hain.</p>
+        <a class="toboard" href="#picks">3 picks on the board <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <div class="inline">
+      <section class="bhead" aria-labelledby="picks-h-m">
+        <h3 class="sr-only" id="picks-h-m">3 spicy veg picks under ₹300</h3>
+        <ul class="applied" aria-label="Filters Genie applied"><li><svg class="mark" aria-hidden="true"><use href="#mk-veg"/></svg>Veg</li><li>Spice 3+</li><li>No peanut</li><li>Under ₹300 all-in</li><li>Within 30 min</li></ul>
+        <div class="tiles">
+        <article class="tile-card" style="--field:var(--c-street)">
+          <div class="field-block">
+            <span class="cuisine">Street Food</span>
+            <span class="tprice"><b>₹150</b><small>ALL-IN</small></span>
+            <h3 class="tname cond">Pav Bhaji</h3>
+          </div>
+          <div class="tbody">
+            <p class="trest">Dragon Kitchen 69 · 4.0 rating</p>
+            <ul class="tfacts">
+              <li><svg class="mark" aria-hidden="true"><use href="#mk-veg"/></svg>Veg</li>
+              <li><span class="heat" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>Spice 3/5</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>19 min</li>
+            </ul>
+            <p class="tall">Contains <b>gluten, dairy</b> · <span class="okl"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>No peanut</span></p>
+            <p class="tsplit">₹114 + ₹6 GST + ₹30 delivery</p>
+            <button class="tadd on" type="button" aria-label="Pav Bhaji is in your tray"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>In tray</button>
+          </div>
+        </article>
+        <article class="tile-card" style="--field:var(--c-north)">
+          <div class="field-block">
+            <span class="cuisine">North Indian</span>
+            <span class="tprice"><b>₹223</b><small>ALL-IN</small></span>
+            <h3 class="tname cond">Chole Bhature<small>(Regular)</small></h3>
+          </div>
+          <div class="tbody">
+            <p class="trest">Tadka Express 33 · 4.3 rating</p>
+            <ul class="tfacts">
+              <li><svg class="mark" aria-hidden="true"><use href="#mk-veg"/></svg>Veg</li>
+              <li><span class="heat" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>Spice 3/5</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>25 min</li>
+            </ul>
+            <p class="tall">Contains <b>gluten</b> · <span class="okl"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>No peanut</span></p>
+            <p class="tsplit">₹184 + ₹9 GST + ₹30 delivery</p>
+            <button class="tadd" type="button" aria-label="Add Chole Bhature from Tadka Express 33">Add to tray</button>
+          </div>
+        </article>
+        <article class="tile-card" style="--field:var(--c-chinese)">
+          <div class="field-block">
+            <span class="cuisine">Chinese</span>
+            <span class="tprice"><b>₹273</b><small>ALL-IN</small></span>
+            <h3 class="tname cond">Schezwan Fried Rice</h3>
+          </div>
+          <div class="tbody">
+            <p class="trest">Sweet House 27 · 3.6 rating</p>
+            <ul class="tfacts">
+              <li><svg class="mark" aria-hidden="true"><use href="#mk-veg"/></svg>Veg</li>
+              <li><span class="heat" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>Spice 5/5</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>26 min</li>
+            </ul>
+            <p class="tall">Contains <b>soy</b> · <span class="okl"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>No peanut</span></p>
+            <p class="tsplit">₹231 + ₹12 GST + ₹30 delivery</p>
+            <button class="tadd" type="button" aria-label="Add Schezwan Fried Rice from Sweet House 27">Add to tray</button>
+          </div>
+        </article>
+        </div>
+      </section></div>
+        <p class="g-say" lang="hi-Latn">Kaunsa mangwaun?</p>
+      </article>
+
+      <article class="u" aria-label="You said"><p lang="hi-Latn">Pav bhaji wala. Saath mein ek pani puri bhi</p><time>12:41 pm</time></article>
+
+      <article class="g" aria-label="Genie replied">
+        <div class="g-who"><span class="tile" aria-hidden="true"><svg><use href="#twig"/></svg></span><b>GENIE</b><time>12:41 pm</time></div>
+        <ol class="console" aria-label="What Genie did">
+          <li><svg class="ico ok" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Opened Dragon Kitchen 69’s menu</span><span class="ms">0.4 s</span><span class="res">8 of 25 dishes fit you (veg, no peanut)</span><span class="fn">get_menu R069</span></li>
+          <li><svg class="ico ok" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Added Pav Bhaji</span><span class="ms">0.2 s</span><span class="res">Tray: 1 item, ₹114</span><span class="fn">add_to_cart D1702 × 1</span></li>
+          <li><svg class="ico ok" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Added Pani Puri (Special)</span><span class="ms">0.2 s</span><span class="res">Tray: 2 items, ₹228</span><span class="fn">add_to_cart D1709 × 1</span></li>
+          <li><svg class="ico ok" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Prepared your order preview</span><span class="ms">0.3 s</span><span class="res">₹269 total, valid for 10 minutes</span><span class="fn">preview_order max_total 300</span></li>
+        </ol>
+        <p class="g-say" lang="hi-Latn">Dono Dragon Kitchen 69 se, lagbhag 24 min mein. Pani Puri (Special) thodi zyada teekhi hai, spice 4. Total ₹269, yaani ₹300 se ₹31 kam. Order kar doon?</p>
+        <a class="toboard" href="#bill">Bill on the board <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <div class="inline">
+      <section class="bill" id="bill-m" aria-labelledby="bill-h-m">
+        <div class="bill-l">
+          <p class="eyebrow">Order preview · expires 12:51 pm</p>
+          <div><h3 class="cond" id="bill-h-m">Dragon Kitchen 69</h3><p class="bill-sub">Street Food · arrives in about 24 min</p></div>
+          <table class="rows">
+            <caption class="sr-only">Bill</caption>
+            <tbody>
+              <tr class="it"><th scope="row"><svg class="mark" aria-hidden="true"><use href="#mk-veg"/></svg> Pav Bhaji <span class="qn">× 1</span><span class="fine">Veg · spice 3/5 · contains gluten, dairy</span></th><td>₹114</td></tr>
+              <tr class="it"><th scope="row"><svg class="mark" aria-hidden="true"><use href="#mk-veg"/></svg> Pani Puri (Special) <span class="qn">× 1</span><span class="fine">Veg · spice 4/5 · contains gluten</span></th><td>₹114</td></tr>
+              <tr class="s1"><th scope="row">Subtotal</th><td>₹228</td></tr>
+              <tr><th scope="row">GST 5%</th><td>₹11</td></tr>
+              <tr><th scope="row">Delivery</th><td>₹30</td></tr>
+            </tbody>
+          </table>
+          <dl class="meta"><dt>Payment</dt><dd>Cash on delivery</dd><dt>Deliver to</dt><dd>B-14, Lajpat Nagar II, Delhi</dd></dl>
+          <p class="small">Allergens as listed by the restaurant. If an allergy is severe, tell the restaurant when they call.</p>
+        </div>
+        <div class="bill-r">
+          <p class="eyebrow">Total</p>
+          <p class="bigtotal cond">₹269</p>
+          <ul class="checks" aria-label="Checked against your request">
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>Veg only</b>, both dishes</span></li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>No peanut</b> in listed allergens</span></li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>Under ₹300</b>, ₹31 to spare</span></li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>Within 30 min</b>, about 24</span></li>
+          </ul>
+          <button class="yes" type="button">Yes, place order</button>
+          <button class="no" type="button">No, change something</button>
+          <p class="hint">You can also type or say <q lang="hi-Latn">haan</q>.</p>
+        </div>
+      </section></div>
+      </article>
+    </div>
+
+    <div class="dock">
+      <button class="trayfold" type="button" aria-label="Tray: 2 items from Dragon Kitchen 69, total ₹269, waiting for your yes. Open">
+        <span class="tl cond">Tray</span>
+        <span class="mid"><b>2 items · Dragon Kitchen 69</b>Waiting for your yes</span>
+        <span class="tt cond">₹269</span>
+      </button>
+      <form class="composer" onsubmit="return false">
+        <button class="lang" type="button" aria-label="Voice language: English. Switch to Hindi">EN</button>
+        <label class="sr-only" for="msg">Message Genie</label>
+        <input class="field" id="msg" type="text" placeholder="Ask Genie…" autocomplete="off">
+        <button class="send" type="submit" aria-label="Send"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button>
+        <button class="mic" type="button" aria-label="Speak to Genie"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Board: Genie pins results here on wide screens -->
+  <section class="board" aria-label="Board">
+    <div class="board-inner">
+      
+      <section class="bhead" id="picks" aria-labelledby="picks-h">
+        <p class="eyebrow">Genie’s picks · 12:40 pm</p>
+        <h2 class="cond" id="picks-h">3 spicy veg picks under ₹300</h2>
+        <ul class="applied" aria-label="Filters Genie applied"><li><svg class="mark" aria-hidden="true"><use href="#mk-veg"/></svg>Veg</li><li>Spice 3+</li><li>No peanut</li><li>Under ₹300 all-in</li><li>Within 30 min</li></ul>
+        <div class="tiles">
+        <article class="tile-card" style="--field:var(--c-street)">
+          <div class="field-block">
+            <span class="cuisine">Street Food</span>
+            <span class="tprice"><b>₹150</b><small>ALL-IN</small></span>
+            <h3 class="tname cond">Pav Bhaji</h3>
+          </div>
+          <div class="tbody">
+            <p class="trest">Dragon Kitchen 69 · 4.0 rating</p>
+            <ul class="tfacts">
+              <li><svg class="mark" aria-hidden="true"><use href="#mk-veg"/></svg>Veg</li>
+              <li><span class="heat" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>Spice 3/5</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>19 min</li>
+            </ul>
+            <p class="tall">Contains <b>gluten, dairy</b> · <span class="okl"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>No peanut</span></p>
+            <p class="tsplit">₹114 + ₹6 GST + ₹30 delivery</p>
+            <button class="tadd on" type="button" aria-label="Pav Bhaji is in your tray"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>In tray</button>
+          </div>
+        </article>
+        <article class="tile-card" style="--field:var(--c-north)">
+          <div class="field-block">
+            <span class="cuisine">North Indian</span>
+            <span class="tprice"><b>₹223</b><small>ALL-IN</small></span>
+            <h3 class="tname cond">Chole Bhature<small>(Regular)</small></h3>
+          </div>
+          <div class="tbody">
+            <p class="trest">Tadka Express 33 · 4.3 rating</p>
+            <ul class="tfacts">
+              <li><svg class="mark" aria-hidden="true"><use href="#mk-veg"/></svg>Veg</li>
+              <li><span class="heat" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>Spice 3/5</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>25 min</li>
+            </ul>
+            <p class="tall">Contains <b>gluten</b> · <span class="okl"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>No peanut</span></p>
+            <p class="tsplit">₹184 + ₹9 GST + ₹30 delivery</p>
+            <button class="tadd" type="button" aria-label="Add Chole Bhature from Tadka Express 33">Add to tray</button>
+          </div>
+        </article>
+        <article class="tile-card" style="--field:var(--c-chinese)">
+          <div class="field-block">
+            <span class="cuisine">Chinese</span>
+            <span class="tprice"><b>₹273</b><small>ALL-IN</small></span>
+            <h3 class="tname cond">Schezwan Fried Rice</h3>
+          </div>
+          <div class="tbody">
+            <p class="trest">Sweet House 27 · 3.6 rating</p>
+            <ul class="tfacts">
+              <li><svg class="mark" aria-hidden="true"><use href="#mk-veg"/></svg>Veg</li>
+              <li><span class="heat" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>Spice 5/5</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>26 min</li>
+            </ul>
+            <p class="tall">Contains <b>soy</b> · <span class="okl"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>No peanut</span></p>
+            <p class="tsplit">₹231 + ₹12 GST + ₹30 delivery</p>
+            <button class="tadd" type="button" aria-label="Add Schezwan Fried Rice from Sweet House 27">Add to tray</button>
+          </div>
+        </article>
+        </div>
+      </section>
+      
+      <section class="bill" id="bill" aria-labelledby="bill-h">
+        <div class="bill-l">
+          <p class="eyebrow">Order preview · expires 12:51 pm</p>
+          <div><h3 class="cond" id="bill-h">Dragon Kitchen 69</h3><p class="bill-sub">Street Food · arrives in about 24 min</p></div>
+          <table class="rows">
+            <caption class="sr-only">Bill</caption>
+            <tbody>
+              <tr class="it"><th scope="row"><svg class="mark" aria-hidden="true"><use href="#mk-veg"/></svg> Pav Bhaji <span class="qn">× 1</span><span class="fine">Veg · spice 3/5 · contains gluten, dairy</span></th><td>₹114</td></tr>
+              <tr class="it"><th scope="row"><svg class="mark" aria-hidden="true"><use href="#mk-veg"/></svg> Pani Puri (Special) <span class="qn">× 1</span><span class="fine">Veg · spice 4/5 · contains gluten</span></th><td>₹114</td></tr>
+              <tr class="s1"><th scope="row">Subtotal</th><td>₹228</td></tr>
+              <tr><th scope="row">GST 5%</th><td>₹11</td></tr>
+              <tr><th scope="row">Delivery</th><td>₹30</td></tr>
+            </tbody>
+          </table>
+          <dl class="meta"><dt>Payment</dt><dd>Cash on delivery</dd><dt>Deliver to</dt><dd>B-14, Lajpat Nagar II, Delhi</dd></dl>
+          <p class="small">Allergens as listed by the restaurant. If an allergy is severe, tell the restaurant when they call.</p>
+        </div>
+        <div class="bill-r">
+          <p class="eyebrow">Total</p>
+          <p class="bigtotal cond">₹269</p>
+          <ul class="checks" aria-label="Checked against your request">
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>Veg only</b>, both dishes</span></li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>No peanut</b> in listed allergens</span></li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>Under ₹300</b>, ₹31 to spare</span></li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>Within 30 min</b>, about 24</span></li>
+          </ul>
+          <button class="yes" type="button">Yes, place order</button>
+          <button class="no" type="button">No, change something</button>
+          <p class="hint">You can also type or say <q lang="hi-Latn">haan</q>.</p>
+        </div>
+      </section>
+    </div>
+    <aside class="tray" id="cart" aria-labelledby="tray-h">
+      <div class="tray-h"><h2 id="tray-h" class="cond">Tray</h2><span>Dragon Kitchen 69 · about 24 min</span><span class="tray-mid">2 items: Pav Bhaji, Pani Puri (Special)</span></div>
+      <ul class="tray-items">
+        <li><svg class="mark" aria-hidden="true"><use href="#mk-veg"/></svg><span class="nm">Pav Bhaji</span><span class="stp" role="group" aria-label="Pav Bhaji quantity"><button type="button" aria-label="Remove one">−</button><output>1</output><button type="button" aria-label="Add one">+</button></span></li>
+        <li><svg class="mark" aria-hidden="true"><use href="#mk-veg"/></svg><span class="nm">Pani Puri (Special)</span><span class="stp" role="group" aria-label="Pani Puri (Special) quantity"><button type="button" aria-label="Remove one">−</button><output>1</output><button type="button" aria-label="Add one">+</button></span></li>
+      </ul>
+      <div class="tray-sum">
+        <span class="tt cond">₹269</span>
+        <small>₹228 + ₹11 GST + ₹30 delivery</small>
+        <span class="waiting" role="status"><span class="blip" aria-hidden="true"></span>Waiting for your yes</span>
+      </div>
+    </aside>
+  </section>
+</div>
+
+<section class="states" aria-labelledby="states-h">
+  <div class="states-inner">
+    <h2 id="states-h" class="cond">Other states</h2>
+    <p>Same data as above: the order after “haan”, voice input in Hindi, and one signup question.</p>
+    <div class="state-grid">
+
+      <article class="state" aria-label="Order tracking">
+        <p class="eyebrow">After “haan”: the tray turns into the order strip</p>
+        <p class="sysline" role="status"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Order placed. Dragon Kitchen 69 accepted it at 12:43 pm.</span></p>
+        <p class="eyebrow">Order ord_7k2qx9m4tb</p>
+        <p class="track-word cond">Accepted</p>
+        <ol class="segs" aria-label="Order progress">
+          <li class="done"><b>Placed</b><span>12:43</span></li>
+          <li class="done" aria-current="step"><b>Accepted</b><span>12:43</span></li>
+          <li class="todo"><b>Preparing</b><span>~12:44</span></li>
+          <li class="todo"><b>On the way</b><span>~12:45</span></li>
+          <li class="todo"><b>Delivered</b><span>~12:46</span></li>
+        </ol>
+        <p>₹269 · cash on delivery. Pav Bhaji, Pani Puri (Special).</p>
+        <button class="cancel" type="button">Cancel order · 55 s left</button>
+        <p class="small">Demo speed: the simulator runs the whole journey in about 3 minutes.</p>
+      </article>
+
+      <article class="state" aria-label="Voice input">
+        <p class="eyebrow">Voice: listening in Hindi (Devanagari)</p>
+        <div class="listen-box">
+          <div class="listen-top"><span class="eyebrow" role="status" style="color:var(--text)">Listening · Hindi</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+          <p class="interim" lang="hi">कुछ स्पाइसी वेज खाना, <span class="tail">तीन सौ के अंदर</span></p>
+        </div>
+        <div class="composer">
+          <button class="lang" type="button" aria-label="Voice language: Hindi. Switch to English">हिं</button>
+          <span style="flex:1;color:var(--muted);font-size:14.5px">Tap to stop and send</span>
+          <button class="mic stop" type="button" aria-label="Stop and send" aria-pressed="true"><span class="sq" aria-hidden="true"></span></button>
+        </div>
+        <p class="small">Grey words are still being recognised. Genie reads replies aloud in a Hindi voice when the browser has one; tool steps are never read out.</p>
+      </article>
+
+      <article class="state" aria-label="Signup question">
+        <p class="eyebrow">Sign up · 1 of 5</p>
+        <h3 class="q cond" id="diet-q">What do you eat?</h3>
+        <fieldset class="opts" aria-labelledby="diet-q">
+          <label class="opt"><input type="radio" name="diet-c" checked><b><svg class="mark" aria-hidden="true"><use href="#mk-veg"/></svg>Veg</b><span>No meat, fish or egg</span></label>
+          <label class="opt"><input type="radio" name="diet-c"><b><svg class="mark" aria-hidden="true"><use href="#mk-veg"/></svg>Jain</b><span>Veg, no onion, garlic or root veg</span></label>
+          <label class="opt"><input type="radio" name="diet-c"><b><svg class="mark" aria-hidden="true"><use href="#mk-egg"/></svg>Eggetarian</b><span>Veg, plus eggs</span></label>
+          <label class="opt"><input type="radio" name="diet-c"><b><svg class="mark" aria-hidden="true"><use href="#mk-nonveg"/></svg>Non-veg</b><span>Everything</span></label>
+        </fieldset>
+        <p class="small">Genie never suggests anything outside this. You can change it later in your profile.</p>
+        <button class="go" type="button">Continue</button>
+      </article>
+
+    </div>
+  </div>
+</section>
+</body>
+</html>

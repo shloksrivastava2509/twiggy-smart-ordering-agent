@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy · design previews</title>
+<style>
+  :root{--ink:#111;--muted:#555;--line:#ddd}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fafafa}
+  main{max-width:960px;margin:0 auto;padding:40px 20px 64px}
+  h1{font-size:28px;line-height:1.2;margin:0 0 8px}
+  p{margin:0 0 12px;max-width:68ch}
+  .muted{color:var(--muted)}
+  ol{list-style:none;padding:0;margin:20px 0 32px;display:grid;gap:16px}
+  li a{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff;text-decoration:none;color:inherit}
+  li a:hover{border-color:var(--ink)}
+  li a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .swatch{height:72px;border-radius:8px;display:flex;align-items:flex-end;padding:8px;font-weight:700;font-size:14px}
+  .swatch svg{width:56px;height:56px;margin:-6px auto 0}
+  .a{background:#fff;border:1px solid var(--line);color:#101010;box-shadow:inset 0 -10px 0 #3CCF6E}
+  .b{background:#E5F0E8;color:#1A1712;font-family:Georgia,serif;box-shadow:inset 0 -10px 0 #0E4A33}
+  .c{background:#0B0B0A;color:#F4F3EE;box-shadow:inset 0 -10px 0 #C8F03C}
+  .g{background:#151513;color:#C8F03C;align-items:center;justify-content:center;padding:0}
+  .chosen{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#C8F03C;color:#0B0B0A;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+  h2{font-size:19px;margin:0 0 2px}
+  h2.sec{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:32px 0 0}
+  .one{margin:0;color:var(--muted)}
+  .old li a{opacity:.85}
+  table{border-collapse:collapse;width:100%;margin:12px 0 24px;font-size:14.5px;background:#fff}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f0f0f0}
+  code{font-size:.92em}
+  @media (max-width:560px){li a{grid-template-columns:1fr}.swatch{height:48px}.swatch svg{width:44px;height:44px;margin-top:-2px}table{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Twiggy: design previews</h1>
+  <p><b>Night Board (direction C) is the chosen direction.</b> Two changes from the owner are being drawn now: no coloured block behind a dish name, and a mic that turns into Genie. The genie character and these screens are not approved yet.</p>
+  <p class="muted">Design previews, not product code. Open each one in a wide window and again at phone width (about 375px). Fonts load from Google Fonts, so the intended type needs an internet connection.</p>
+
+  <h2 class="sec">Now: Genie and voice</h2>
+  <ol>
+    <li><a href="genie-demo.html"><span class="swatch g" aria-hidden="true"><svg viewBox="40 0 120 200"><defs><clipPath id="lipI"><rect x="-60" y="-60" width="320" height="204"/></clipPath></defs><g clip-path="url(#lipI)">
+<g><g>
+<path fill="#C8F03C" d="M100 62C119 62 133 68 133 81C133 95 121 101 111 107C103 112 95 115 96 120C97 125 108 127 107 133C106 138 104 140 104 146L96 146C96 141 98 138 97 135C96 131 85 128 83 121C81 114 87 110 89 107C79 101 67 95 67 81C67 68 81 62 100 62Z"/>
+<path fill="#C8F03C" d="M90 129C84 134 74 134 71 127C68 120 74 113 81 115C77 117 76 122 78 125C80 129 86 129 90 126Z"/>
+<g>
+<circle cx="100" cy="42" r="22" fill="#C8F03C"/>
+<g><path fill="#C8F03C" d="M96 22C93 12 99 3 110 2C121 1 129 8 128 17C127 24 120 27 115 23C120 22 122 18 120 14C118 9 110 9 107 14C105 17 104 20 104 22Z"/><rect x="94" y="18" width="12" height="4.5" rx="2.25" fill="#0B0B0A"/></g>
+<rect transform="translate(92 33) rotate(-8) translate(-92 -33)" x="87" y="31.5" width="10" height="3.4" rx="1.7" fill="#0B0B0A"/>
+<rect transform="translate(108 33) rotate(8) translate(-108 -33)" x="103" y="31.5" width="10" height="3.4" rx="1.7" fill="#0B0B0A"/>
+<g fill="#0B0B0A"><ellipse cx="92" cy="42" rx="3.6" ry="4.8"/><ellipse cx="108" cy="42" rx="3.6" ry="4.8"/></g>
+<g transform="translate(100 50) scale(0.85 0.8) translate(-100 -50)"><path fill="#0B0B0A" d="M93 50H107C107 54.5 104 57 100 57C96 57 93 54.5 93 50Z"/></g>
+</g>
+<g transform="translate(76 74) rotate(-14) translate(-76 -74)"><rect x="69.5" y="69" width="13" height="27" rx="6.5" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/><rect transform="translate(76 91) rotate(-68) translate(-76 -91)" x="70" y="85" width="12" height="32" rx="6" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/></g>
+<g transform="translate(124 74) rotate(14) translate(-124 -74)"><rect x="117.5" y="69" width="13" height="27" rx="6.5" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/><rect transform="translate(124 91) rotate(84) translate(-124 -91)" x="118" y="85" width="12" height="32" rx="6" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/></g>
+</g></g></g>
+<g><path fill="#F4F3EE" d="M78 147C78 152 71 155 66 160C57 169 59 186 71 193C78 197 88 198 100 198C112 198 122 197 129 193C141 186 143 169 134 160C129 155 122 152 122 147Z"/><path fill="#A6A59C" d="M134 160C143 169 141 186 129 193C122 197 112 198 100 198C115 195 127 187 130 174C131 168 133 163 134 160Z"/><path fill="none" stroke="#0B0B0A" stroke-width="2.5" d="M61 170C80 177 120 177 139 170"/><rect fill="#F4F3EE" x="67" y="139" width="66" height="10" rx="5"/></g>
+<g opacity="0" fill="#C8F03C"><path d="M72 139C73 130 86 125 100 125C114 125 127 130 128 139Z"/><circle cx="100" cy="120" r="5.5"/></g></svg></span><span><h2>Genie voice demo <span class="chosen">Start here</span></h2><p class="one">The owner’s flow, working: tap the mic and it becomes Genie, who listens, thinks, then shrinks while the answer appears. Tap Genie to talk again, tap empty space to type. Seven example conversations, a problem picker for the error notices, and a reduced-motion switch. No real microphone.</p></span></a></li>
+    <li><a href="genie-screens.html"><span class="swatch c">F1–F16</span><span><h2>Genie screens, still</h2><p class="one">Every frame from the plan as a still screen at phone and laptop sizes: name-only dish tiles, the photo variant, the morph, listening, thinking, minimised, the yes hold, above ₹2,000, no match, cancel too late, allergy block, notices, tap-away, reduced motion, and the mic closed while Genie answers (F16, added).</p></span></a></li>
+    <li><a href="account.html"><span class="swatch c">ACC</span><span><h2>Sign up, log in, profile</h2><p class="one">Static screens at phone and laptop sizes: sign-up as five short questions with budget 2000 and time 30 prefilled, log in, the profile with the MCP token shown once, and an error state (email taken, time limit out of range).</p></span></a></li>
+    <li><a href="genie-sketches.html"><span class="swatch c">A·B·C</span><span><h2>Genie character sketches</h2><p class="one">Three sketches side by side at 200, 80 and 40 px, why A was picked, A in its main poses, and the listening and thinking silhouettes.</p></span></a></li>
+  </ol>
+  <p class="muted">The character on its own, with every pose: <code>docs/design/assets/genie.svg</code>. The system (tokens and shared components): <code>docs/design/system.md</code>. Specs for the coder: <code>docs/design/specs/</code> chat.md, auth.md, profile.md, genie-voice.md and dish-tile.md.</p>
+
+  <h2 class="sec">Earlier: the three directions (for reference)</h2>
+  <ol class="old">
+    <li><a href="direction-c.html"><span class="swatch c">C</span><span><h2>C · Night Board <span class="chosen">Chosen</span></h2><p class="one">Dark and loud. Conversation on the left, a big board on the right, tray docked under the board, voice-first mic. This older preview still shows the cuisine-coloured blocks behind dish names, which the owner has removed.</p></span></a></li>
+    <li><a href="direction-a.html"><span class="swatch a">A</span><span><h2>A · Counter</h2><p class="one">Not chosen. White, black, one fresh green. Chat in the middle, cart always visible on the right.</p></span></a></li>
+    <li><a href="direction-b.html"><span class="swatch b">B</span><span><h2>B · Menu Card</h2><p class="one">Not chosen. Editorial. Dishes set like a printed menu; Genie’s tool steps in the margin.</p></span></a></li>
+  </ol>
+
+  <h2>What differed between the directions</h2>
+  <table>
+    <thead><tr><th></th><th>A · Counter</th><th>B · Menu Card</th><th>C · Night Board (chosen)</th></tr></thead>
+    <tbody>
+      <tr><th>Layout (laptop)</th><td>Chat column + cart rail</td><td>Order pad + conversation + margin notes</td><td>Narrow chat + wide board + docked tray</td></tr>
+      <tr><th>Layout (phone)</th><td>Cart bar above the input</td><td>Order strip under the header</td><td>Tray bar above the input, big mic</td></tr>
+      <tr><th>Food without photos</th><td>Flat plate drawings</td><td>Words: menu descriptions</td><td>Now: the dish name alone, set large (colour blocks removed)</td></tr>
+      <tr><th>Tool trace</th><td>Step list above the reply</td><td>Numbered notes in the margin</td><td>Console block under Genie’s name</td></tr>
+      <tr><th>Type</th><td>Mukta</td><td>Eczar + Martel Sans</td><td>Anek (condensed + normal)</td></tr>
+      <tr><th>Green</th><td>#3CCF6E, the Yes button</td><td>#0E4A33, bottle green</td><td>#C8F03C, lime on black</td></tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

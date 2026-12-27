@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy · Genie screens F1 to F16 (design preview)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..100,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Presentation page only. Every frame below is genie-demo.html frozen in one state
+   (genie-demo.html?f=ID), shown at its real width and scaled down. */
+:root{
+  --paper:#E9E8E2;--ink:#0B0B0A;--muted:#55544D;--rule:#C9C7BD;--lime:#C8F03C;
+  --sans:"Anek Devanagari",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink)}
+body{margin:0;font:17px/1.5 var(--sans)}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1500px;margin:0 auto;padding:40px 32px 96px}
+.cond{font-stretch:75%;font-weight:800;text-transform:uppercase;letter-spacing:.005em;line-height:.95}
+header.page{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:20px}
+header.page h1{font-size:clamp(40px,6vw,72px);margin:0}
+header.page p{margin:8px 0 0;max-width:72ch;color:var(--muted)}
+header.page p.state,.state{font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;max-width:none;color:var(--ink);margin:0 0 14px}
+.state b{white-space:nowrap}
+.state b{display:inline-block;background:var(--ink);color:var(--lime);padding:2px 7px;border-radius:4px;margin-right:6px;font-weight:500}
+.links{display:flex;flex-direction:column;gap:6px;text-align:right;font:500 13px/1.4 var(--mono)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 18px;padding:14px 0;border-bottom:1px solid var(--rule);font:500 12.5px/1.5 var(--mono);letter-spacing:.03em}
+nav.toc a{text-decoration:none;border-bottom:1px solid var(--rule)}
+nav.toc a:hover{border-color:var(--ink)}
+section.grp{padding:40px 0 8px;border-bottom:1px solid var(--rule)}
+section.grp > h2{font-size:clamp(30px,3.4vw,44px);margin:0 0 6px}
+section.grp > p{margin:0 0 22px;max-width:78ch;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:28px 24px;align-items:flex-start}
+figure.shot{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0;max-width:100%}
+.vp{position:relative;overflow:hidden;background:#0B0B0A;border-radius:10px;box-shadow:0 0 0 1px rgba(11,11,10,.35),0 10px 24px -14px rgba(11,11,10,.5)}
+.phone .vp{border-radius:18px}
+.vp iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:#0B0B0A}
+figcaption{max-width:var(--capw,340px)}
+.fid{font:500 12px/1.4 var(--mono);letter-spacing:.05em;text-transform:uppercase;margin:0 0 2px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.fid b{font-weight:500;background:var(--ink);color:#F4F3EE;padding:1px 6px;border-radius:3px}
+.fid a{color:var(--muted)}
+figcaption p{margin:0;font-size:15.5px;line-height:1.45}
+figcaption .look{color:var(--muted);font-size:14.5px;margin-top:4px}
+.new{background:var(--lime)!important;color:var(--ink)!important}
+.sum{font:500 12.5px/1.6 var(--mono);overflow-x:auto;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:10px 12px;margin-top:8px;white-space:pre}
+/* genie sizes */
+.sizes{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;background:#151513;border-radius:12px;padding:28px 28px 18px;color:#A6A59C;max-width:100%}
+.sizes figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;font:500 11.5px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.sizes svg{display:block}
+.sizes .sep{width:1px;align-self:stretch;background:#34342F}
+@media (max-width:700px){
+  .wrap{padding:24px 16px 64px}
+  header.page{grid-template-columns:1fr}
+  .links{text-align:left}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="lipL"><rect x="-60" y="-60" width="320" height="204"/></clipPath>
+    <clipPath id="lipS"><rect x="-60" y="-60" width="320" height="204"/></clipPath>
+    <symbol id="g-listen" viewBox="0 0 200 200">
+<g clip-path="url(#lipL)">
+<g transform="translate(100 146) rotate(-7) translate(-100 -146)"><g>
+<path fill="#C8F03C" d="M100 62C119 62 133 68 133 81C133 95 121 101 111 107C103 112 95 115 96 120C97 125 108 127 107 133C106 138 104 140 104 146L96 146C96 141 98 138 97 135C96 131 85 128 83 121C81 114 87 110 89 107C79 101 67 95 67 81C67 68 81 62 100 62Z"/>
+<path fill="#C8F03C" d="M90 129C84 134 74 134 71 127C68 120 74 113 81 115C77 117 76 122 78 125C80 129 86 129 90 126Z"/>
+<g transform="translate(100 64) rotate(-10) translate(-100 -64)">
+<circle cx="100" cy="42" r="22" fill="#C8F03C"/>
+<g><path fill="#C8F03C" d="M96 22C93 12 99 3 110 2C121 1 129 8 128 17C127 24 120 27 115 23C120 22 122 18 120 14C118 9 110 9 107 14C105 17 104 20 104 22Z"/><rect x="94" y="18" width="12" height="4.5" rx="2.25" fill="#0B0B0A"/></g>
+<rect transform="translate(92 33) translate(0 -2) rotate(-14) translate(-92 -33)" x="87" y="31.5" width="10" height="3.4" rx="1.7" fill="#0B0B0A"/>
+<rect transform="translate(108 33) rotate(4) translate(-108 -33)" x="103" y="31.5" width="10" height="3.4" rx="1.7" fill="#0B0B0A"/>
+<g transform="translate(-3 0)" fill="#0B0B0A"><ellipse cx="92" cy="42" rx="3.6" ry="4.8"/><ellipse cx="108" cy="42" rx="3.6" ry="4.8"/></g>
+<g transform="translate(100 50) scale(0.6 0.55) translate(-100 -50)"><path fill="#0B0B0A" d="M93 50H107C107 54.5 104 57 100 57C96 57 93 54.5 93 50Z"/></g>
+</g>
+<g transform="translate(76 74) rotate(120) translate(-76 -74)"><rect x="69.5" y="69" width="13" height="27" rx="6.5" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/><rect transform="translate(76 91) rotate(86) translate(-76 -91)" x="70" y="85" width="12" height="32" rx="6" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/></g>
+<g transform="translate(124 74) rotate(-38) translate(-124 -74)"><rect x="117.5" y="69" width="13" height="27" rx="6.5" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/><rect transform="translate(124 91) rotate(92) translate(-124 -91)" x="118" y="85" width="12" height="32" rx="6" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/></g>
+</g></g></g>
+<g><path fill="#F4F3EE" d="M78 147C78 152 71 155 66 160C57 169 59 186 71 193C78 197 88 198 100 198C112 198 122 197 129 193C141 186 143 169 134 160C129 155 122 152 122 147Z"/><path fill="#A6A59C" d="M134 160C143 169 141 186 129 193C122 197 112 198 100 198C115 195 127 187 130 174C131 168 133 163 134 160Z"/><path fill="none" stroke="#0B0B0A" stroke-width="2.5" d="M61 170C80 177 120 177 139 170"/><rect fill="#F4F3EE" x="67" y="139" width="66" height="10" rx="5"/></g>
+<g opacity="0" fill="#C8F03C"><path d="M72 139C73 130 86 125 100 125C114 125 127 130 128 139Z"/><circle cx="100" cy="120" r="5.5"/></g>
+    </symbol>
+    <symbol id="g-small" viewBox="0 0 200 200">
+<g clip-path="url(#lipS)">
+<g><g>
+<path fill="#C8F03C" d="M100 62C119 62 133 68 133 81C133 95 121 101 111 107C103 112 95 115 96 120C97 125 108 127 107 133C106 138 104 140 104 146L96 146C96 141 98 138 97 135C96 131 85 128 83 121C81 114 87 110 89 107C79 101 67 95 67 81C67 68 81 62 100 62Z"/>
+<path fill="#C8F03C" d="M90 129C84 134 74 134 71 127C68 120 74 113 81 115C77 117 76 122 78 125C80 129 86 129 90 126Z"/>
+<g>
+<circle cx="100" cy="42" r="22" fill="#C8F03C"/>
+<g><path fill="#C8F03C" d="M96 22C93 12 99 3 110 2C121 1 129 8 128 17C127 24 120 27 115 23C120 22 122 18 120 14C118 9 110 9 107 14C105 17 104 20 104 22Z"/><rect x="94" y="18" width="12" height="4.5" rx="2.25" fill="#0B0B0A"/></g>
+<rect transform="translate(92 33) rotate(-8) translate(-92 -33)" x="87" y="31.5" width="10" height="3.4" rx="1.7" fill="#0B0B0A"/>
+<rect transform="translate(108 33) rotate(8) translate(-108 -33)" x="103" y="31.5" width="10" height="3.4" rx="1.7" fill="#0B0B0A"/>
+<g fill="#0B0B0A"><ellipse cx="92" cy="42" rx="3.6" ry="4.8"/><ellipse cx="108" cy="42" rx="3.6" ry="4.8"/></g>
+<g transform="translate(100 50) scale(0.85 0.8) translate(-100 -50)"><path fill="#0B0B0A" d="M93 50H107C107 54.5 104 57 100 57C96 57 93 54.5 93 50Z"/></g>
+</g>
+<g transform="translate(76 74) rotate(-14) translate(-76 -74)"><rect x="69.5" y="69" width="13" height="27" rx="6.5" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/><rect transform="translate(76 91) rotate(-68) translate(-76 -91)" x="70" y="85" width="12" height="32" rx="6" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/></g>
+<g transform="translate(124 74) rotate(14) translate(-124 -74)"><rect x="117.5" y="69" width="13" height="27" rx="6.5" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/><rect transform="translate(124 91) rotate(84) translate(-124 -91)" x="118" y="85" width="12" height="32" rx="6" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/></g>
+</g></g></g>
+<g><path fill="#F4F3EE" d="M78 147C78 152 71 155 66 160C57 169 59 186 71 193C78 197 88 198 100 198C112 198 122 197 129 193C141 186 143 169 134 160C129 155 122 152 122 147Z"/><path fill="#A6A59C" d="M134 160C143 169 141 186 129 193C122 197 112 198 100 198C115 195 127 187 130 174C131 168 133 163 134 160Z"/><path fill="none" stroke="#0B0B0A" stroke-width="2.5" d="M61 170C80 177 120 177 139 170"/><rect fill="#F4F3EE" x="67" y="139" width="66" height="10" rx="5"/></g>
+<g opacity="0" fill="#C8F03C"><path d="M72 139C73 130 86 125 100 125C114 125 127 130 128 139Z"/><circle cx="100" cy="120" r="5.5"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+<header class="page">
+  <div>
+    <p class="state"><b>Direction chosen</b> Night Board · <b>Not yet approved</b> the genie and these screens</p>
+    <h1 class="cond">Genie screens</h1>
+    <p>Every frame is the working demo frozen in one state, at the real screen width, scaled down to fit. The data is the project’s own: every dish, price, rating and count was checked against <code>data/</code>. Each frame has an “open” link that shows that state full size.</p>
+  </div>
+  <div class="links"><a href="genie-demo.html">Try the working demo →</a><a href="index.html">All previews</a></div>
+</header>
+
+<nav class="toc" aria-label="Frames">
+  <a href="#tiles">F1–F2 Dish tiles</a><a href="#genie">The genie</a><a href="#morph">F3 Mic becomes Genie</a><a href="#s1">F4–F7 Listen, think, shrink</a><a href="#order">F8–F9 Ordering</a><a href="#track">F11 Tracking</a><a href="#cant">F10, F12 When Genie can’t</a><a href="#notices">F13 Notices</a><a href="#away">F14 Tap-away</a><a href="#busy">F16 Mic closed</a><a href="#rm">F15 Reduced motion</a>
+</nav>
+
+<section class="grp" id="tiles" aria-labelledby="h-tiles">
+  <h2 class="cond" id="h-tiles">Dish tiles: the name, nothing behind it</h2>
+  <p>The coloured blocks are gone. A tile now opens with its pick number and cuisine, the all-in price, then the dish name set large in condensed capitals, with the size or variant in small mono below. No drawn food and no stand-in pictures. Veg marks and allergen words stay in the body, unchanged.</p>
+  <div class="row">
+    <figure class="shot" data-f="F1" data-w="1440" data-h="900" data-k=".55">
+      <div class="vp"></div>
+      <figcaption style="--capw:640px"><p class="fid"><b>F1</b> 1440 × 900 · text mode <a href="genie-demo.html?f=F1">open</a></p>
+        <p>The S1 answer, typed: Pav Bhaji ₹150, Chole Bhature (Regular) ₹223, Schezwan Fried Rice ₹273, each all-in. The mic waits in the composer.</p>
+        <p class="look">Look at: whether the name alone carries the tile. It is 40px condensed and takes the full width of the tile, with the all-in price on the eyebrow row above it. Tiles are 269px tall.</p></figcaption>
+    </figure>
+    <figure class="shot phone" data-f="F1" data-w="375" data-h="1500" data-k=".5">
+      <div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F1</b> 375 · whole page <a href="genie-demo.html?f=F1">open</a></p>
+        <p>The same answer on a phone, top to bottom. Tiles sit inside the chat; the name drops to 36px and each tile is 228px tall.</p></figcaption>
+    </figure>
+  </div>
+  <div class="row" style="margin-top:32px">
+    <figure class="shot" data-f="F2" data-w="1440" data-h="900" data-k=".55">
+      <div class="vp"></div>
+      <figcaption style="--capw:640px"><p class="fid"><b>F2</b> 1440 × 900 · photo variant, optional <a href="genie-demo.html?f=F2">open</a></p>
+        <p>Left: the same Pav Bhaji tile with room for a photo. The slot is honest and empty: a dashed 16:9 frame that says a licensed, owner-approved photo goes here. Caption “Representative photo” with a credit line; alt text “Representative photo of pav bhaji”. Right: the default.</p>
+        <p class="look">Off by default. A photo never stands in for the veg mark or the allergen words.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="grp" id="genie" aria-labelledby="h-genie">
+  <h2 class="cond" id="h-genie">The genie</h2>
+  <p>Revised after the owner’s review: a lime genie with folded arms and a tied topknot, whose body narrows into a curling smoky tail that rises out of a steel handi. No lamp, turban, jewellery, beard, vest, sparkles or blue skin. It must read at 200px while listening and at 40px when small. The three sketches it was picked from are in <a href="genie-sketches.html">genie-sketches.html</a>; every pose, with pivots, is in <code>docs/design/assets/genie.svg</code>.</p>
+  <div class="sizes" role="group" aria-label="The genie at four sizes">
+    <figure><svg width="200" height="200" role="img" aria-label="Genie listening, 200 pixels"><use href="#g-listen"/></svg>200 · listening, laptop</figure>
+    <figure><svg width="160" height="160" role="img" aria-label="Genie listening, 160 pixels"><use href="#g-listen"/></svg>160 · phone</figure>
+    <figure><svg width="56" height="56" role="img" aria-label="Genie listening, 56 pixels"><use href="#g-listen"/></svg>56</figure>
+    <figure><svg width="40" height="40" role="img" aria-label="Genie listening, 40 pixels"><use href="#g-listen"/></svg>40</figure>
+    <span class="sep" aria-hidden="true"></span>
+    <figure><svg width="84" height="84" role="img" aria-label="Genie small, 84 pixels"><use href="#g-small"/></svg>84 · small, in the dock</figure>
+    <figure><svg width="56" height="56" role="img" aria-label="Genie small, 56 pixels"><use href="#g-small"/></svg>56</figure>
+    <figure><svg width="40" height="40" role="img" aria-label="Genie small, 40 pixels"><use href="#g-small"/></svg>40</figure>
+  </div>
+</section>
+
+<section class="grp" id="morph" aria-labelledby="h-morph">
+  <h2 class="cond" id="h-morph">F3 · The mic becomes Genie</h2>
+  <p>One continuous move, about half a second. The lime mic turns into the lid of a handi in the same spot, the lid tips, and Genie rises while the stage opens. These crops show the bottom of a 375px screen, a little larger than the other phone frames.</p>
+  <div class="row">
+    <figure class="shot phone" data-f="F3a" data-w="375" data-h="812" data-crop="380" data-k=".72"><div class="vp"></div>
+      <figcaption style="--capw:270px"><p class="fid"><b>F3a</b> 0 ms <a href="genie-demo.html?f=F3a">open</a></p><p>The mic becomes a lidded handi where it stood. “Getting the mic ready”.</p></figcaption></figure>
+    <figure class="shot phone" data-f="F3b" data-w="375" data-h="812" data-crop="380" data-k=".72"><div class="vp"></div>
+      <figcaption style="--capw:270px"><p class="fid"><b>F3b</b> 110 ms <a href="genie-demo.html?f=F3b">open</a></p><p>The lid tips back; Genie starts to rise and grow.</p></figcaption></figure>
+    <figure class="shot phone" data-f="F3c" data-w="375" data-h="812" data-crop="380" data-k=".72"><div class="vp"></div>
+      <figcaption style="--capw:270px"><p class="fid"><b>F3c</b> 290 ms <a href="genie-demo.html?f=F3c">open</a></p><p>The lid falls away; arms open; the stage is almost full size.</p></figcaption></figure>
+    <figure class="shot phone" data-f="F3d" data-w="375" data-h="812" data-crop="380" data-k=".72"><div class="vp"></div>
+      <figcaption style="--capw:270px"><p class="fid"><b>F3d</b> 560 ms <a href="genie-demo.html?f=F3d">open</a></p><p>Listening. Hand to ear. The first words arrive, the newest two still grey.</p></figcaption></figure>
+  </div>
+</section>
+
+<section class="grp" id="s1" aria-labelledby="h-s1">
+  <h2 class="cond" id="h-s1">F4–F7 · Listen, think, shrink</h2>
+  <p>Aarav in Lajpat Nagar, Delhi: veg, no peanut. Thinking is the same creature as listening, only stiller, with three dots turning above its head. When the answer is ready Genie shrinks to 84px, arms folded, beside “Tap here to type”, so it never sits over the answer.</p>
+  <div class="row">
+    <figure class="shot" data-f="F4" data-w="1440" data-h="900" data-k=".55"><div class="vp"></div>
+      <figcaption style="--capw:640px"><p class="fid"><b>F4</b> 1440 · listening <a href="genie-demo.html?f=F4">open</a></p>
+        <p>Caption: “kuch spicy veg khana 300 ke andar peanut nahi”. Status “Listening · English”, hint “Tap Genie when you’re done”, and “Type instead” beside Genie.</p></figcaption></figure>
+    <figure class="shot phone" data-f="F4" data-w="375" data-h="812" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F4</b> 375 <a href="genie-demo.html?f=F4">open</a></p><p>Same, on a phone. Genie is 160px.</p></figcaption></figure>
+  </div>
+  <div class="row" style="margin-top:32px">
+    <figure class="shot" data-f="F5" data-w="1440" data-h="900" data-k=".55"><div class="vp"></div>
+      <figcaption style="--capw:640px"><p class="fid"><b>F5</b> 1440 · thinking <a href="genie-demo.html?f=F5">open</a></p>
+        <p>“Genie is thinking · The answer appears above”. The first trace row has landed: “Searched restaurants in Delhi · 21 dishes at 6 restaurants fit”.</p></figcaption></figure>
+    <figure class="shot phone" data-f="F5" data-w="375" data-h="812" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F5</b> 375 <a href="genie-demo.html?f=F5">open</a></p><p>Hand on chin, eyes up, dots turning.</p></figcaption></figure>
+  </div>
+  <div class="row" style="margin-top:32px">
+    <figure class="shot" data-f="F6" data-w="1440" data-h="900" data-k=".55"><div class="vp"></div>
+      <figcaption style="--capw:640px"><p class="fid"><b>F6</b> 1440 · minimised, with the answer <a href="genie-demo.html?f=F6">open</a></p>
+        <p>The three picks on the board, Genie small in the corner of the chat. “Tap Genie to talk →” above; “Tap here to type” beside it. Add to tray works without leaving voice.</p></figcaption></figure>
+    <figure class="shot phone" data-f="F6" data-w="375" data-h="812" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F6</b> 375 <a href="genie-demo.html?f=F6">open</a></p><p>The answer scrolls above the dock; the tiles are never under Genie.</p></figcaption></figure>
+    <figure class="shot phone" data-f="F7" data-w="375" data-h="812" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F7</b> 375 · Hindi <a href="genie-demo.html?f=F7">open</a></p><p>Spoken “कुछ अच्छा सा भेज दो”. Genie asks one question and shows no tiles: “Kya mood hai: kuch spicy, kuch halka, ya meetha?” Status “Genie is speaking”.</p></figcaption></figure>
+  </div>
+</section>
+
+<section class="grp" id="order" aria-labelledby="h-order">
+  <h2 class="cond" id="h-order">F8–F9 · Ordering by voice</h2>
+  <p>A spoken yes is never sent at once. It waits 3 seconds with Cancel and Send now, and a tap anywhere else cancels it. The hold only appears for a plain yes or a yes with the right total.</p>
+  <div class="row">
+    <figure class="shot phone" data-f="F8a" data-w="375" data-h="812" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:280px"><p class="fid"><b>F8a</b> 375 · bill <a href="genie-demo.html?f=F8a">open</a></p><p>Pav Bhaji + Pani Puri (Special) from Dragon Kitchen 69, waiting for a yes.</p>
+        <div class="sum">Subtotal  ₹114 + ₹114 = ₹228
+GST 5%    ₹11.40, rounded  ₹11
+Delivery                   ₹30
+Total                     ₹269</div></figcaption></figure>
+    <figure class="shot phone" data-f="F8b" data-w="375" data-h="812" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F8b</b> 375 · yes hold <a href="genie-demo.html?f=F8b">open</a></p><p>“Heard: ‘haan’. Placing your ₹269 order in 3”. On a phone Genie goes small so the total stays in view above the strip.</p></figcaption></figure>
+    <figure class="shot" data-f="F8b" data-w="1440" data-h="900" data-k=".55"><div class="vp"></div>
+      <figcaption style="--capw:640px"><p class="fid"><b>F8b</b> 1440 · yes hold <a href="genie-demo.html?f=F8b">open</a></p><p>On a laptop the bill is on the board, so Genie stays large and nods. The bar drains over 3 seconds; the number counts 3, 2, 1.</p></figcaption></figure>
+  </div>
+  <div class="row" style="margin-top:32px">
+    <figure class="shot" data-f="F9" data-w="1440" data-h="900" data-k=".55"><div class="vp"></div>
+      <figcaption style="--capw:640px"><p class="fid"><b>F9</b> 1440 · above ₹2,000 <a href="genie-demo.html?f=F9">open</a></p>
+        <p>Priya, Office, Hyderabad: 10 × Veg Dum Biryani (Large) from Masala Point 100. Genie: “That’s ₹2,424, above your ₹2,000 limit. Say ‘yes, 2424’ to confirm.” The caption is heard as “yes 2424”. The first “haan” already had its hold (“Sending your yes for ₹2,424 in 3”) and was refused as the tool requires.</p>
+        <div class="sum">Subtotal  10 × ₹228 = ₹2,280
+GST 5%                   ₹114
+Delivery                  ₹30
+Total                  ₹2,424  (₹424 over ₹2,000)</div></figcaption></figure>
+    <figure class="shot" data-f="F9b" data-w="1440" data-h="900" data-k=".55"><div class="vp"></div>
+      <figcaption style="--capw:640px"><p class="fid"><b class="new">F9b</b> 1440 · wrong amount, no hold <a href="genie-demo.html?f=F9b">open</a></p>
+        <p>“yes 999” does not match ₹2,424, so there is no hold strip: it goes as an ordinary message. The tool refuses with <code>SECOND_CONFIRMATION_MISMATCH</code>, nothing is ordered, and Genie asks again for “yes, 2424”.</p></figcaption></figure>
+  </div>
+</section>
+
+<section class="grp" id="track" aria-labelledby="h-track">
+  <h2 class="cond" id="h-track">F11 · Tracking, then talking again</h2>
+  <p>About a minute after the ₹269 order. The tracker is in the chat; Genie is small below it. Tap Genie, say “cancel kar do”.</p>
+  <div class="row">
+    <figure class="shot phone" data-f="F11a" data-w="375" data-h="812" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F11a</b> 375 · listening <a href="genie-demo.html?f=F11a">open</a></p><p>Order ord_7k2qx9m4tb at Preparing, the line already reads “Cancel closed at 12:43 pm”. Caption “cancel kar do”.</p></figcaption></figure>
+    <figure class="shot phone" data-f="F11b" data-w="375" data-h="812" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F11b</b> 375 · refused <a href="genie-demo.html?f=F11b">open</a></p><p>The trace shows <code>CANNOT_CANCEL</code> in red. Genie says plainly the kitchen has started and cancelling closed then. The tracker follows.</p></figcaption></figure>
+  </div>
+</section>
+
+<section class="grp" id="cant" aria-labelledby="h-cant">
+  <h2 class="cond" id="h-cant">F10, F12 · When Genie can’t give you what you asked</h2>
+  <p>Genie says so first, shows how it looked, then offers the nearest honest alternatives.</p>
+  <div class="row">
+    <figure class="shot" data-f="F10" data-w="1440" data-h="900" data-k=".55"><div class="vp"></div>
+      <figcaption style="--capw:640px"><p class="fid"><b>F10</b> 1440 · no match <a href="genie-demo.html?f=F10">open</a></p>
+        <p>“veg chinese without soy”. Delhi has 100 Chinese dishes at 4 open restaurants; 68 are veg and all 68 contain soy. Alternatives from other cuisines, veg, no soy, no peanut, within 30 min (42 dishes at 9 restaurants fit): Pani Puri (Regular) ₹127, Paneer Butter Masala ₹223, Veg Thali (Coastal) (Large) ₹445.</p></figcaption></figure>
+    <figure class="shot phone" data-f="F10" data-w="375" data-h="812" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F10</b> 375 <a href="genie-demo.html?f=F10">open</a></p><p>The “no” and the funnel come before any tile.</p></figcaption></figure>
+  </div>
+  <div class="row" style="margin-top:32px">
+    <figure class="shot" data-f="F12" data-w="1440" data-h="900" data-k=".55"><div class="vp"></div>
+      <figcaption style="--capw:640px"><p class="fid"><b>F12</b> 1440 · allergy block <a href="genie-demo.html?f=F12">open</a></p>
+        <p>Meera, Jangpura Extension, Delhi: veg, dairy allergy. “paneer tikka chahiye” finds 4 dishes, all Paneer Tikka Salad at Tadka Co 57, all with dairy. Trace: “Blocked: contains dairy (your allergy)”. Dairy-free picks: Chole Bhature (Regular) ₹223, Pani Puri (Regular) ₹127, Veg Hakka Noodles (Large) ₹321.</p></figcaption></figure>
+    <figure class="shot phone" data-f="F12" data-w="375" data-h="812" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F12</b> 375 <a href="genie-demo.html?f=F12">open</a></p><p>The block row is the only red on screen.</p></figcaption></figure>
+  </div>
+</section>
+
+<section class="grp" id="notices" aria-labelledby="h-notices">
+  <h2 class="cond" id="h-notices">F13 · Notices</h2>
+  <p>Problems before Genie has heard anything go back to typing. Problems after it has heard something keep Genie small, with an apologetic look, and say what to do next.</p>
+  <div class="row">
+    <figure class="shot phone" data-f="F13a" data-w="375" data-h="812" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F13a</b> mic blocked <a href="genie-demo.html?f=F13a">open</a></p><p>Back in text: “Microphone is blocked. Allow it in your browser’s site settings, or type here.”</p></figcaption></figure>
+    <figure class="shot phone" data-f="F13b" data-w="375" data-h="812" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F13b</b> nothing heard <a href="genie-demo.html?f=F13b">open</a></p><p>“I didn’t catch that. Tap me to try again.”</p></figcaption></figure>
+    <figure class="shot phone" data-f="F13c" data-w="375" data-h="812" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F13c</b> voice failed <a href="genie-demo.html?f=F13c">open</a></p><p>“Voice isn’t working right now. Tap me to try again, or tap here to type.”</p></figcaption></figure>
+    <figure class="shot phone" data-f="F13d" data-w="375" data-h="812" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F13d</b> AI busy <a href="genie-demo.html?f=F13d">open</a></p><p>The app’s own words: “Genie’s AI service is busy or not responding right now. Please try again in a minute.” Try again resends the same request.</p></figcaption></figure>
+  </div>
+</section>
+
+<section class="grp" id="away" aria-labelledby="h-away">
+  <h2 class="cond" id="h-away">F14 · Tap away to type</h2>
+  <p>A tap on empty space, on plain text or on “Type instead” leaves voice at any moment. Buttons keep their own jobs; scrolling and selecting text are not taps. Esc does the same on a keyboard.</p>
+  <div class="row">
+    <figure class="shot phone" data-f="F14a" data-w="375" data-h="812" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F14a</b> listening <a href="genie-demo.html?f=F14a">open</a></p><p>Four words heard so far.</p></figcaption></figure>
+    <figure class="shot phone" data-f="F14b" data-w="375" data-h="812" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F14b</b> the tap <a href="genie-demo.html?f=F14b">open</a></p><p>The lime ring marks the tap on “Type instead”. It could be anywhere outside a control.</p></figcaption></figure>
+    <figure class="shot phone" data-f="F14c" data-w="375" data-h="812" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F14c</b> text mode <a href="genie-demo.html?f=F14c">open</a></p><p>Genie sinks into the mic; the words heard so far wait in the box, cursor at the end. Nothing was sent.</p></figcaption></figure>
+  </div>
+</section>
+
+<section class="grp" id="busy" aria-labelledby="h-busy">
+  <h2 class="cond" id="h-busy">F16 · The mic is closed while Genie answers <span class="state"><b class="new">Added</b></span></h2>
+  <p>If you tap away while Genie is still thinking, the reply keeps coming. The mic stays visible but dimmed until it lands, and says why.</p>
+  <div class="row">
+    <figure class="shot phone" data-f="F16" data-w="375" data-h="812" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b class="new">F16</b> 375 <a href="genie-demo.html?f=F16">open</a></p><p>“Genie is still answering. The mic opens when the reply is done.” The mic is dimmed and <code>aria-disabled</code>; Send is off. When the reply lands: “Genie replied. The mic is ready.”</p></figcaption></figure>
+    <figure class="shot" data-f="F16" data-w="1440" data-h="900" data-k=".55"><div class="vp"></div>
+      <figcaption style="--capw:640px"><p class="fid"><b class="new">F16</b> 1440 <a href="genie-demo.html?f=F16">open</a></p><p>Same rule on a laptop. Typing in the box is still allowed; only sending and the mic wait.</p></figcaption></figure>
+  </div>
+</section>
+
+<section class="grp" id="rm" aria-labelledby="h-rm">
+  <h2 class="cond" id="h-rm">F15 · Reduced motion</h2>
+  <p>With reduced motion on, nothing moves: no morph, no bobbing, no turning dots, no talking mouth. Each state is a still pose that swaps with a 100 ms fade, and the words carry the state. These crops show the bottom of a 375px screen.</p>
+  <div class="row">
+    <figure class="shot phone" data-f="F15a" data-w="375" data-h="812" data-crop="360" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F15a</b> waking</p><p>“Getting the mic ready”</p></figcaption></figure>
+    <figure class="shot phone" data-f="F15b" data-w="375" data-h="812" data-crop="360" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F15b</b> listening</p><p>“Listening · English”</p></figcaption></figure>
+    <figure class="shot phone" data-f="F15c" data-w="375" data-h="812" data-crop="360" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F15c</b> yes hold</p><p>The bar steps down in thirds with the count instead of sliding.</p></figcaption></figure>
+    <figure class="shot phone" data-f="F15d" data-w="375" data-h="812" data-crop="360" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F15d</b> thinking</p><p>“Genie is thinking”. Dots still, not turning.</p></figcaption></figure>
+    <figure class="shot phone" data-f="F15e" data-w="375" data-h="812" data-crop="360" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F15e</b> minimised</p><p>“Tap Genie to talk”</p></figcaption></figure>
+    <figure class="shot phone" data-f="F15f" data-w="375" data-h="812" data-crop="360" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F15f</b> speaking</p><p>“Genie is speaking”. Mouth open, not moving.</p></figcaption></figure>
+    <figure class="shot phone" data-f="F15g" data-w="375" data-h="812" data-crop="360" data-k=".5"><div class="vp"></div>
+      <figcaption style="--capw:188px"><p class="fid"><b>F15g</b> sorry</p><p>“I didn’t catch that.”</p></figcaption></figure>
+  </div>
+</section>
+</div>
+
+<script>
+/* Build each frame: an iframe of the demo at its real size, scaled to fit. */
+const shots = [...document.querySelectorAll("figure.shot")];
+shots.forEach(f => {
+  const fr = document.createElement("iframe");
+  fr.src = "genie-demo.html?f=" + f.dataset.f;
+  fr.title = f.dataset.f + " at " + f.dataset.w + " pixels wide";
+  fr.loading = "lazy"; fr.tabIndex = -1; fr.setAttribute("aria-hidden", "true"); fr.setAttribute("scrolling", "no");
+  f.querySelector(".vp").appendChild(fr);
+});
+function fit(){
+  shots.forEach(f => {
+    const w = +f.dataset.w, h = +f.dataset.h, show = +(f.dataset.crop || h);
+    const room = f.parentElement.clientWidth;
+    const k = Math.min(+f.dataset.k, room / w);
+    const vp = f.querySelector(".vp"), fr = vp.querySelector("iframe");
+    vp.style.width = (w * k) + "px"; vp.style.height = (show * k) + "px";
+    fr.style.width = w + "px"; fr.style.height = h + "px";
+    fr.style.transform = `scale(${k}) translateY(${show - h}px)`;
+  });
+}
+addEventListener("resize", fit); fit();
+</script>
+</body>
+</html>

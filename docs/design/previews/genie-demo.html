@@ -1,0 +1,1293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Twiggy · Genie voice demo (design preview)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..100,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* ===== Night Board tokens (approved direction C; cuisine colours removed, decision D4) ===== */
+:root{
+  --bg:#0B0B0A; --surface:#151513; --surface-2:#20201D; --line:#34342F; --line-strong:#7A7970;
+  --text:#F4F3EE; --muted:#A6A59C; --ink:#0B0B0A;
+  --lime:#C8F03C; --lime-press:#B4DC2A; --danger:#FF8A7A;
+  --font:"Anek Devanagari","Avenir Next","Mukta Mahee",system-ui,sans-serif;
+  --display:"Anek Devanagari","Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s7:32px; --s8:48px;
+  --r:10px; --r-lg:16px;
+  --header:60px;
+  --chrome:0px;
+  --spring:cubic-bezier(.2,.9,.25,1.15);
+  --settle:cubic-bezier(.3,.7,.2,1);
+  /* genie sizes: expanded figure, and the scale that fits the small pose into 56px */
+  --gsize:200px; --ksmall:.42;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.45 var(--font);font-stretch:100%;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+svg{flex:none}
+.ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mark{width:16px;height:16px;vertical-align:-3px}
+.cond{font-family:var(--display);font-stretch:75%;font-weight:800;text-transform:uppercase;letter-spacing:.005em}
+.eyebrow{font:500 11.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* ===== Demo controls (preview chrome, not product UI) ===== */
+.demo-bar{font:500 13px/1.3 system-ui,-apple-system,sans-serif;background:#ECECEC;color:#222;padding:6px 16px;display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center}
+.demo-bar b{font-weight:700}
+.demo-bar label{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%}
+.demo-bar select{font:500 13px system-ui,sans-serif;color:#111;background:#fff;border:1px solid #999;border-radius:6px;padding:4px 6px;min-width:0;max-width:min(260px,100%)}
+.demo-bar a{margin-left:auto;color:#222}
+.demo-bar :focus-visible{outline-color:#111}
+
+/* ===== Header ===== */
+.top{height:var(--header);display:flex;align-items:center;gap:var(--s4);padding:0 var(--s6);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand .logo-sq{width:34px;height:34px;border-radius:9px;background:var(--lime);display:grid;place-items:center}
+.brand .logo-sq svg{width:24px;height:24px}
+.brand .word{font-size:28px;line-height:1;letter-spacing:.02em}
+.addr{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--surface-2);border:0;min-width:0;max-width:380px}
+.addr span{color:var(--muted);font-size:14px}
+.addr b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:6px;margin-left:auto}
+.chips li{display:flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:6px;padding:3px 10px;font-size:14px;white-space:nowrap}
+.me{width:40px;height:40px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-strong);font-weight:600;flex:none}
+
+/* ===== Split: conversation | board ===== */
+.split{display:grid;grid-template-columns:440px minmax(0,1fr);height:calc(100dvh - var(--header) - var(--chrome));min-height:600px}
+.chat{background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.log{flex:1;overflow:auto;padding:var(--s6) var(--s6) var(--s4);display:flex;flex-direction:column;gap:var(--s6);overscroll-behavior:contain}
+.log > *{scroll-margin-top:16px}
+.u{align-self:flex-end;max-width:85%;display:flex;flex-direction:column;align-items:flex-end;gap:4px;animation:up .25s ease-out both}
+.u p{background:var(--text);color:var(--ink);padding:10px 15px;border-radius:16px 16px 4px 16px;font-size:17px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.umeta,.g time{font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+.umeta .ico{width:13px;height:13px}
+.g{display:flex;flex-direction:column;gap:var(--s3);animation:up .25s ease-out both}
+.g-who{display:flex;align-items:center;gap:8px}
+.g-who .logo-sq{width:22px;height:22px;border-radius:6px;background:var(--lime);display:grid;place-items:center}
+.g-who .logo-sq svg{width:15px;height:15px}
+.g-who b{font-size:13px;letter-spacing:.08em}
+.g-say{font-size:17px;line-height:1.5;animation:fade .3s ease-out both}
+.g-say.err{color:var(--danger)}
+.divider{display:flex;flex-direction:column;gap:2px;border-top:1px dashed var(--line-strong);padding-top:var(--s3)}
+.divider span{font:500 11.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text)}
+.divider small{color:var(--muted);font-size:13.5px}
+
+/* tool trace: plain words first, tool name second */
+.console{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:6px 0}
+.console li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:2px 10px;padding:8px 14px;animation:up .25s ease-out both}
+.console li + li{border-top:1px dashed var(--line)}
+.console .ok{width:18px;height:18px;margin-top:2px;color:var(--text)}
+.console .blk{width:18px;height:18px;margin-top:2px;color:var(--danger)}
+.console .lbl{font-weight:600;font-size:15px;line-height:1.35}
+.console li.block .lbl{color:var(--danger)}
+.console .res{grid-column:2;color:var(--muted);font-size:14px}
+.console .fn{grid-column:2;font:400 11.5px/1.5 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.console .ms{font:400 11.5px/1.9 var(--mono);color:var(--muted)}
+.toboard{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);text-decoration:none;font-weight:600}
+.toboard:hover{background:var(--surface-2)}
+.inline{display:none}
+
+/* ===== Dock: text composer or voice stage ===== */
+.dock{border-top:1px solid var(--line);background:var(--surface);padding:var(--s3) var(--s6) var(--s4);display:flex;flex-direction:column;gap:var(--s2);position:relative;z-index:20}
+.composer{display:flex;gap:var(--s2);align-items:center}
+.lang{min-width:52px;min-height:44px;border-radius:var(--r);border:1px solid var(--line-strong);background:transparent;font-weight:600;font-size:14px}
+.field{flex:1;min-width:0;min-height:52px;border-radius:var(--r);border:1px solid var(--line-strong);background:var(--bg);padding:0 var(--s4);font-size:17px}
+.field::placeholder{color:var(--muted)}
+.mic{width:60px;height:60px;border-radius:50%;border:0;background:var(--lime);color:var(--ink);display:grid;place-items:center;position:relative;flex:none}
+.mic .ico{width:26px;height:26px;stroke-width:2.2}
+.mic:hover{background:var(--lime-press)}
+.mic[aria-disabled="true"]{background:var(--surface-2);color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line);cursor:not-allowed}
+.mic.pop{animation:micpop .2s var(--settle) both}
+.send{width:52px;height:52px;border-radius:var(--r);border:1px solid var(--line-strong);background:transparent;display:grid;place-items:center;flex:none}
+.send:disabled{opacity:.45;cursor:not-allowed}
+.field:placeholder-shown ~ .send{display:none}
+.tnote{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;line-height:1.4;color:var(--muted)}
+.tnote[hidden]{display:none}
+.tnote .ico{margin-top:2px}
+.tnote.warn{color:var(--text)}
+.tnote.warn .ico{color:var(--danger)}
+.trayfold{display:none}
+
+/* voice stage */
+.stage{display:none}
+.dock.voice .composer,.dock.voice .tnote{display:none}
+.dock.voice .stage{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"cap cap" "words gen" "band gen";column-gap:var(--s4);row-gap:var(--s3);align-items:end}
+.cap{grid-area:cap;min-width:0}
+.cap:empty{display:none}
+.caption{font-size:24px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
+.caption .soft{color:var(--muted);font-weight:400}
+.caption .w{animation:fade .18s ease-out both}
+.words{grid-area:words;display:flex;flex-direction:column;gap:6px;min-width:0;padding-bottom:2px}
+.vstatus{font:500 12px/1.45 var(--mono);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:8px;color:var(--text)}
+.vstatus .blip{width:9px;height:9px;border-radius:50%;background:var(--lime);flex:none;animation:blip 1.2s ease-in-out infinite}
+.vstatus .ico{width:14px;height:14px}
+.vhint{font-size:14.5px;color:var(--muted);line-height:1.35}
+.vnote{font-size:15px;line-height:1.4;color:var(--text)}
+.retry{align-self:flex-start;min-height:44px;padding:0 16px;border-radius:var(--r);border:1.5px solid var(--text);background:transparent;font-weight:600}
+.band{grid-area:band;min-height:56px;width:100%;min-width:0;display:flex;align-items:center;gap:10px;padding:0 16px;border-radius:var(--r);border:1px solid var(--line-strong);background:var(--bg);color:var(--muted);font-size:16px;text-align:left}
+.band .ico{width:20px;height:20px}
+.band span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band:hover{border-color:var(--text);color:var(--text)}
+.gbtn{grid-area:gen;position:relative;width:var(--gsize);height:var(--gsize);border:0;padding:0;margin:0;background:none;border-radius:var(--r-lg);align-self:end;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.dock.small .gbtn{width:56px;height:84px;border-radius:var(--r)}
+.gfig{position:absolute;left:50%;bottom:0;width:var(--gsize);height:var(--gsize);margin-left:calc(var(--gsize) / -2);transform-origin:50% 100%;transform:scale(var(--k,1));pointer-events:none}
+.dock.small .gfig{--k:var(--ksmall)}
+.rig{display:block;width:100%;height:100%;overflow:visible}
+
+/* yes hold strip */
+.hold{background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--r-lg);padding:var(--s4);display:flex;flex-direction:column;gap:var(--s3)}
+.hold p{font-size:18px;line-height:1.35}
+.hold p b{font-weight:700}
+.hold .n{display:inline-block;min-width:1ch;font-weight:700}
+.holdbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.holdbar i{display:block;height:100%;background:var(--lime);transform-origin:left;animation:drain 3s linear both}
+.holdbtns{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.hcancel{min-height:52px;border-radius:var(--r);border:1.5px solid var(--text);background:transparent;font-weight:700;font-size:17px}
+.hsend{min-height:52px;border-radius:var(--r);border:0;background:var(--lime);color:var(--ink);font-family:var(--display);font-stretch:75%;font-weight:800;font-size:21px;text-transform:uppercase;letter-spacing:.03em}
+
+/* ===== Genie rig: one set of parts, poses are transforms (see assets/genie.svg; generated from one pose table) ===== */
+.rig *{transform-box:view-box}
+.r-genie{transform-origin:100px 146px;transition:transform .42s var(--spring),opacity .18s linear}
+.r-float{transform-origin:100px 146px}
+.r-head{transform-origin:100px 64px;transition:transform .38s var(--settle)}
+.r-tuft{transform-origin:100px 20px;transition:transform .38s var(--settle)}
+.r-brow{transition:transform .25s var(--settle)}
+.r-brow-l{transform-origin:92px 33px;transform:rotate(-8deg)}
+.r-brow-r{transform-origin:108px 33px;transform:rotate(8deg)}
+.r-eyes{transition:transform .25s var(--settle)}
+.r-mouthpose{transform-origin:100px 50px;transition:transform .25s var(--settle)}
+.r-mouth{transform-origin:100px 50px}
+.r-arm,.r-fore{transition:transform .38s var(--settle)}
+.r-arm-l{transform-origin:76px 74px}
+.r-fore-l{transform-origin:76px 91px}
+.r-arm-r{transform-origin:124px 74px}
+.r-fore-r{transform-origin:124px 91px}
+.r-lid{transform-origin:100px 139px;transition:transform .4s var(--settle),opacity .3s linear}
+.rig:not([data-pose="closed"],[data-pose="rise"]) .r-lid{opacity:0;transform:translate(-40px,-50px) rotate(-34deg)}
+.r-dots{opacity:0;transition:opacity .2s linear}
+.r-spin{transform-origin:156px 29px}
+.rig[data-pose="closed"] .r-genie{transform:translate(0px,40px) scale(0.4,0.4)}
+.rig[data-pose="closed"] .r-genie{opacity:0}
+.rig[data-pose="rise"] .r-genie{transform:translate(0px,40px) scale(0.55,0.55)}
+.rig[data-pose="rise"] .r-mouthpose{transform:scale(0.6,0.5)}
+.rig[data-pose="rise"] .r-arm-l{transform:rotate(10deg)}
+.rig[data-pose="rise"] .r-arm-r{transform:rotate(-10deg)}
+.rig[data-pose="rise"] .r-lid{transform:translate(-10px,-26px) rotate(-18deg)}
+.rig[data-pose="rise2"] .r-genie{transform:translate(0px,14px) scale(0.85,0.85)}
+.rig[data-pose="rise2"] .r-eyes{transform:translate(0px,-2px)}
+.rig[data-pose="rise2"] .r-mouthpose{transform:scale(0.7,0.6)}
+.rig[data-pose="rise2"] .r-arm-l{transform:rotate(40deg)}
+.rig[data-pose="rise2"] .r-fore-l{transform:rotate(-20deg)}
+.rig[data-pose="rise2"] .r-arm-r{transform:rotate(-40deg)}
+.rig[data-pose="rise2"] .r-fore-r{transform:rotate(20deg)}
+.rig[data-pose="rise2"] .r-lid{transform:translate(-40px,-50px) rotate(-34deg)}
+.rig[data-pose="listening"] .r-genie{transform:rotate(-7deg)}
+.rig[data-pose="listening"] .r-head{transform:rotate(-10deg)}
+.rig[data-pose="listening"] .r-brow-l{transform:translate(0px,-2px) rotate(-14deg)}
+.rig[data-pose="listening"] .r-brow-r{transform:rotate(4deg)}
+.rig[data-pose="listening"] .r-eyes{transform:translate(-3px,0px)}
+.rig[data-pose="listening"] .r-mouthpose{transform:scale(0.6,0.55)}
+.rig[data-pose="listening"] .r-arm-l{transform:rotate(120deg)}
+.rig[data-pose="listening"] .r-fore-l{transform:rotate(86deg)}
+.rig[data-pose="listening"] .r-arm-r{transform:rotate(-38deg)}
+.rig[data-pose="listening"] .r-fore-r{transform:rotate(92deg)}
+.rig[data-pose="hold"] .r-genie{transform:rotate(-7deg)}
+.rig[data-pose="hold"] .r-head{transform:rotate(-10deg)}
+.rig[data-pose="hold"] .r-brow-l{transform:translate(0px,-2px) rotate(-14deg)}
+.rig[data-pose="hold"] .r-brow-r{transform:rotate(4deg)}
+.rig[data-pose="hold"] .r-eyes{transform:translate(-3px,3px)}
+.rig[data-pose="hold"] .r-mouthpose{transform:scale(0.6,0.55)}
+.rig[data-pose="hold"] .r-arm-l{transform:rotate(120deg)}
+.rig[data-pose="hold"] .r-fore-l{transform:rotate(86deg)}
+.rig[data-pose="hold"] .r-arm-r{transform:rotate(-38deg)}
+.rig[data-pose="hold"] .r-fore-r{transform:rotate(92deg)}
+.rig[data-pose="thinking"] .r-genie{transform:rotate(4deg)}
+.rig[data-pose="thinking"] .r-head{transform:rotate(7deg)}
+.rig[data-pose="thinking"] .r-brow-l{transform:translate(0px,1px)}
+.rig[data-pose="thinking"] .r-brow-r{transform:translate(0px,-4px) rotate(-10deg)}
+.rig[data-pose="thinking"] .r-eyes{transform:translate(3px,-4px)}
+.rig[data-pose="thinking"] .r-mouthpose{transform:scale(0.45,0.4)}
+.rig[data-pose="thinking"] .r-arm-l{transform:rotate(-12deg)}
+.rig[data-pose="thinking"] .r-fore-l{transform:rotate(-74deg)}
+.rig[data-pose="thinking"] .r-arm-r{transform:rotate(20deg)}
+.rig[data-pose="thinking"] .r-fore-r{transform:rotate(132deg)}
+.rig[data-pose="thinking"] .r-dots{opacity:1}
+.rig[data-pose="shrinking"] .r-genie{transform:translate(0px,10px) scale(0.92,0.92)}
+.rig[data-pose="shrinking"] .r-mouthpose{transform:scale(0.6,0.5)}
+.rig[data-pose="shrinking"] .r-arm-l{transform:rotate(-6deg)}
+.rig[data-pose="shrinking"] .r-fore-l{transform:rotate(-40deg)}
+.rig[data-pose="shrinking"] .r-arm-r{transform:rotate(6deg)}
+.rig[data-pose="shrinking"] .r-fore-r{transform:rotate(40deg)}
+.rig[data-pose="small"] .r-mouthpose{transform:scale(0.85,0.8)}
+.rig[data-pose="small"] .r-arm-l{transform:rotate(-14deg)}
+.rig[data-pose="small"] .r-fore-l{transform:rotate(-68deg)}
+.rig[data-pose="small"] .r-arm-r{transform:rotate(14deg)}
+.rig[data-pose="small"] .r-fore-r{transform:rotate(84deg)}
+.rig[data-pose="speaking"] .r-mouthpose{transform:scale(0.75,0.95)}
+.rig[data-pose="speaking"] .r-arm-l{transform:rotate(-14deg)}
+.rig[data-pose="speaking"] .r-fore-l{transform:rotate(-68deg)}
+.rig[data-pose="speaking"] .r-arm-r{transform:rotate(14deg)}
+.rig[data-pose="speaking"] .r-fore-r{transform:rotate(84deg)}
+.rig[data-pose="sorry"] .r-genie{transform:translate(0px,12px)}
+.rig[data-pose="sorry"] .r-head{transform:rotate(9deg)}
+.rig[data-pose="sorry"] .r-tuft{transform:rotate(25deg)}
+.rig[data-pose="sorry"] .r-brow-l{transform:translate(0px,1px) rotate(-16deg)}
+.rig[data-pose="sorry"] .r-brow-r{transform:translate(0px,1px) rotate(16deg)}
+.rig[data-pose="sorry"] .r-eyes{transform:translate(0px,3px)}
+.rig[data-pose="sorry"] .r-mouthpose{transform:translate(0px,3px) scale(0.6,-0.5)}
+.rig[data-pose="sorry"] .r-arm-l{transform:rotate(8deg)}
+.rig[data-pose="sorry"] .r-fore-l{transform:rotate(-55deg)}
+.rig[data-pose="sorry"] .r-arm-r{transform:rotate(-8deg)}
+.rig[data-pose="sorry"] .r-fore-r{transform:rotate(55deg)}
+/* loops, each under 2 s */
+.rig[data-pose="listening"] .r-float{animation:g-pulse 1.6s ease-in-out infinite}
+.rig[data-pose="thinking"] .r-float{animation:g-bob 1.8s ease-in-out infinite}
+.rig[data-pose="thinking"] .r-spin{animation:g-spin 1.8s linear infinite}
+.rig:is([data-pose="small"],[data-pose="speaking"]) .r-float{animation:g-bob 1.8s ease-in-out infinite}
+.rig[data-pose="speaking"] .r-mouth{animation:g-talk .36s ease-in-out infinite alternate}
+
+/* ===== Board ===== */
+.board{overflow:auto;min-height:0;display:flex;flex-direction:column}
+.board-inner{padding:var(--s7);display:flex;flex-direction:column;gap:var(--s7);flex:1}
+.bhead{display:flex;flex-direction:column;gap:var(--s3)}
+.bhead h2{font-size:56px;line-height:.92;text-wrap:balance}
+.bhead .sub{color:var(--muted);font-size:17px}
+.applied{display:flex;flex-wrap:wrap;gap:6px}
+.applied li{display:flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:6px;padding:3px 10px;font-size:14px;font-weight:600}
+.empty{display:flex;flex-direction:column;gap:var(--s4);max-width:640px;margin-top:var(--s7)}
+.empty h2{font-size:72px;line-height:.9}
+.empty p{color:var(--muted);font-size:17px;max-width:52ch}
+.empty q{color:var(--text)}
+.board-q h2{font-size:64px;line-height:.92;text-transform:none}
+
+/* ===== Dish tile, name-only, compact (spec: specs/dish-tile.md) ===== */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--s4)}
+.tile{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;padding:var(--s3) 14px 14px;animation:up .3s ease-out both;min-width:0}
+.tile:nth-child(2){animation-delay:.05s}.tile:nth-child(3){animation-delay:.1s}
+.t-eye{font:500 11.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;gap:8px;min-width:0}
+.t-eye .t-no{color:var(--text)}
+.t-top{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);min-width:0}
+.t-price{flex:none;display:flex;align-items:baseline;gap:4px;line-height:1;white-space:nowrap}
+.t-price b{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:28px}
+.t-price small{font:500 10.5px var(--mono);letter-spacing:.06em;color:var(--muted)}
+.t-name{min-width:0;font-size:40px;line-height:.9;text-wrap:balance;overflow-wrap:break-word;hyphens:none}
+.t-name small{display:inline-block;margin-left:8px;font-family:var(--mono);font-stretch:100%;font-weight:500;font-size:12px;letter-spacing:.06em;line-height:1;color:var(--muted);vertical-align:2px}
+.tbody{display:flex;flex-direction:column;gap:6px;flex:1;padding-top:2px}
+.trest{color:var(--muted);font-size:14px;line-height:1.4;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
+.trest .ico{width:14px;height:14px}
+.tfacts{display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:600;font-size:14.5px;line-height:1.4;align-items:center}
+.tfacts li{display:inline-flex;align-items:center;gap:6px}
+.heat{display:inline-flex;gap:2px}
+.heat i{width:12px;height:8px;border-radius:2px;border:1.5px solid var(--text)}
+.heat i.on{background:var(--text)}
+.tall{font-size:14px;line-height:1.4}
+.tall b{font-weight:600}
+.okl{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.tadd{margin-top:auto;min-height:44px;border-radius:var(--r);border:0;background:var(--lime);color:var(--ink);font-family:var(--display);font-stretch:75%;font-weight:800;font-size:19px;letter-spacing:.03em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.tadd:hover{background:var(--lime-press)}
+.tadd.on{background:transparent;color:var(--text);border:1.5px solid var(--line-strong)}
+.tmsg{font-size:13.5px;color:var(--danger)}
+.tmsg:empty{display:none}
+
+/* bill */
+.bill{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);overflow:hidden}
+.bill-l{padding:var(--s6);display:flex;flex-direction:column;gap:var(--s4);min-width:0}
+.bill-r{padding:var(--s6);background:var(--surface-2);display:flex;flex-direction:column;gap:var(--s4);min-width:0}
+.bill h3{font-size:40px;line-height:.95}
+.bill-sub{color:var(--muted)}
+.rows{width:100%;border-collapse:collapse}
+.rows th,.rows td{padding:7px 0;text-align:left;font-weight:400;vertical-align:top}
+.rows td{text-align:right;white-space:nowrap;padding-left:var(--s3)}
+.rows .it th{font-weight:600}
+.rows .it .qn{color:var(--muted);font-weight:400}
+.rows .it .fine{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.rows .s1 th,.rows .s1 td{border-top:1px solid var(--line-strong);padding-top:var(--s3)}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px var(--s4);font-size:14.5px}
+.meta dt{color:var(--muted)}
+.meta dd{font-weight:600}
+.small{font-size:13.5px;color:var(--muted)}
+.bigtotal{font-size:96px;line-height:.85;letter-spacing:-.01em}
+.over{display:flex;gap:8px;align-items:flex-start;font-size:15px;border:1.5px solid var(--danger);border-radius:var(--r);padding:10px 12px}
+.over .ico{color:var(--danger);margin-top:2px}
+.checks{display:flex;flex-direction:column;gap:6px}
+.checks li{display:flex;gap:8px;align-items:flex-start;font-size:15px}
+.checks li svg{margin-top:2px}
+.checks b{font-weight:600}
+.yes{min-height:60px;border:0;border-radius:var(--r);background:var(--lime);color:var(--ink);font-family:var(--display);font-stretch:75%;font-weight:800;font-size:24px;letter-spacing:.02em;text-transform:uppercase}
+.yes:hover{background:var(--lime-press)}
+.yes:disabled,.no:disabled{opacity:.45;cursor:not-allowed}
+.no{min-height:52px;border-radius:var(--r);border:1.5px solid var(--line-strong);background:transparent;font-weight:600;font-size:16px}
+.hint{font-size:14.5px}
+.hint q{font-weight:600}
+
+/* tracker */
+.track{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s6);display:flex;flex-direction:column;gap:var(--s4);max-width:720px}
+.track-word{font-size:80px;line-height:.86}
+.segs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.segs li{display:flex;flex-direction:column;gap:6px;font-size:12.5px;min-width:0}
+.segs li::before{content:"";height:10px;border-radius:3px;background:var(--surface-2);border:1px solid var(--line-strong)}
+.segs li.done::before{background:var(--lime);border-color:var(--lime)}
+.segs b{font-weight:600;line-height:1.15}
+.segs span{color:var(--muted)}
+.segs li.todo b{color:var(--muted);font-weight:400}
+.cancel{align-self:flex-start;min-height:48px;border-radius:var(--r);border:1.5px solid var(--danger);color:var(--danger);background:transparent;font-weight:600;padding:0 var(--s4)}
+.closed{display:flex;gap:8px;align-items:flex-start;font-size:15px;color:var(--muted)}
+
+/* tray on the board */
+.tray{position:sticky;bottom:0;background:var(--surface-2);border-top:1px solid var(--line-strong);padding:var(--s3) var(--s7);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--s6);align-items:center;animation:trayin .32s var(--spring) both;z-index:5}
+.tray[hidden]{display:none}
+.tray-h{display:flex;flex-direction:column;min-width:0}
+.tray-h h2{font-size:30px;line-height:.9}
+.tray-h span{color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tray-items{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:600;min-width:0}
+.tray-items li{display:inline-flex;align-items:center;gap:6px}
+.tray-sum{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.tray-sum .tt{font-size:40px;line-height:.9}
+.tray-sum small{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.waiting{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;white-space:nowrap}
+.waiting .blip{width:10px;height:10px;border-radius:50%;background:var(--lime);animation:blip 1.4s ease-in-out infinite}
+
+/* photo variant of the dish tile (optional, off by default; see specs/dish-tile.md) */
+.t-photo{margin:0 0 4px;padding:0}
+.slot{aspect-ratio:16/9;border-radius:var(--r);border:1.5px dashed var(--line-strong);background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:var(--s3)}
+.slot span{font:500 11.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text)}
+.slot small{font-size:13px;color:var(--muted);max-width:28ch}
+.t-photo figcaption{font-size:12px;line-height:1.4;color:var(--muted);padding:6px 2px 0}
+
+/* still frames for genie-screens.html (?f=...): no demo bar, no motion */
+html.frame .demo-bar{display:none}
+.tapped{position:relative}
+.tapped::after{content:"";position:absolute;left:46%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;border:3px solid var(--lime);background:rgba(200,240,60,.2)}
+
+/* motion */
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes trayin{from{transform:translateY(100%)}to{transform:none}}
+@keyframes blip{50%{opacity:.3}}
+@keyframes drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes micpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes g-pulse{50%{transform:scale(1.035)}}
+@keyframes g-bob{50%{transform:translateY(-3px)}}
+@keyframes g-spin{to{transform:rotate(360deg)}}
+@keyframes g-talk{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
+/* reduced motion: still poses, words carry the state (the JS also skips the morph and the shrink) */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important}
+
+/* ===== Responsive ===== */
+@media (max-width:1240px){
+  .chips{display:none}
+  .addr{margin-left:auto}
+  .split{grid-template-columns:380px minmax(0,1fr)}
+  .bill{grid-template-columns:1fr}
+  .bigtotal{font-size:80px}
+  .tray{grid-template-columns:minmax(0,1fr) auto;padding:var(--s3) var(--s6)}
+  .tray-items{display:none}
+}
+@media (max-width:900px){
+  :root{--header:56px;--gsize:160px;--ksmall:.525}
+  .top{padding:0 var(--s4);gap:var(--s3)}
+  .brand .word{display:none}
+  .addr{flex:1;max-width:none;margin-left:0}
+  .addr span{display:none}
+  .split{display:block;height:auto;min-height:0}
+  .board{display:none}
+  .chat{border-right:0;min-height:calc(100dvh - var(--header))}
+  .log{overflow:visible;padding:var(--s5) var(--s4) var(--s4)}
+  .log > *{scroll-margin-top:72px}
+  .toboard{display:none}
+  .inline{display:flex;flex-direction:column;gap:var(--s4)}
+  .inline .tiles{grid-template-columns:1fr}
+  .inline .t-name{font-size:36px}
+  .inline .tbody{padding-top:0}
+  .inline .bill h3{font-size:30px}
+  .inline .bill-l,.inline .bill-r{padding:var(--s4)}
+  .inline .bigtotal{font-size:72px}
+  .inline .applied li{font-size:13px}
+  .inline .track{padding:var(--s4)}
+  .inline .track-word{font-size:56px}
+  .dock{position:sticky;bottom:0;padding:var(--s2) var(--s4) var(--s3)}
+  .trayfold{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:0 var(--s4);border-radius:var(--r);background:var(--surface-2);border:1px solid var(--line-strong);text-align:left;width:100%}
+  .trayfold[hidden],.dock.voice:not(.small) .trayfold{display:none}
+  .trayfold .tl{font-size:22px;line-height:1}
+  .trayfold .mid{flex:1;min-width:0;line-height:1.25;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trayfold .mid b{color:var(--text);font-weight:600;font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trayfold .tt{font-size:28px;line-height:1}
+  .mic{width:56px;height:56px}
+  .caption{font-size:22px}
+  .hold p{font-size:17px}
+  .dock.holding .words,.dock.holding .trayfold{display:none}
+  .vstatus{font-size:11.5px;letter-spacing:.04em}
+}
+@media (max-width:400px){
+  .segs li{font-size:11.5px}
+}
+@media (max-width:360px){
+  :root{--gsize:136px;--ksmall:.62}
+  .band{padding:0 12px;gap:8px}
+  .band .ico{display:none}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mk-veg" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="2" fill="#fff" stroke="#0B7A35" stroke-width="1.6"/><circle cx="8" cy="8" r="3.6" fill="#0B7A35"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-block" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.8 5.8l12.4 12.4"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-keys" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7.5 14h9"/></symbol>
+    <symbol id="twig" viewBox="0 0 24 24"><path d="M12 22v-8.5M12 13.5C12 9.5 8.5 7.5 6.5 3M12 13.5c0-3.5 2.5-6 5.5-9.5" fill="none" stroke="#0B0B0A" stroke-width="2.6" stroke-linecap="round"/><path d="M14.3 9.4c.4-2.6 2.6-4.3 5.6-4.4-.3 2.8-2.6 4.6-5.6 4.4z" fill="#0B0B0A"/></symbol>
+  </defs>
+</svg>
+
+<div class="demo-bar" id="demobar">
+  <span><b>Genie voice demo</b> · design preview, sample data, no real microphone</span>
+  <label>Example <select id="exsel"></select></label>
+  <label>Next tap goes wrong <select id="probsel">
+    <option value="">No</option>
+    <option value="micBlocked">Mic blocked</option>
+    <option value="noMic">No microphone</option>
+    <option value="notCaught">Silence, nothing heard</option>
+    <option value="voiceFailed">Voice not working</option>
+    <option value="aiBusy">AI service busy</option>
+  </select></label>
+  <label><input type="checkbox" id="rmchk"> Reduced motion</label>
+  <a href="index.html">All previews</a>
+</div>
+
+<header class="top">
+  <a class="brand" href="#" aria-label="Twiggy, home"><span class="logo-sq" aria-hidden="true"><svg><use href="#twig"/></svg></span><span class="word cond" aria-hidden="true">Twiggy</span></a>
+  <button class="addr" type="button" id="addr"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span>Deliver to</span><b id="addrtxt"></b></button>
+  <ul class="chips" id="chips" aria-label="Keeping to your profile"></ul>
+  <button class="me" type="button" id="me"></button>
+</header>
+
+<div class="split">
+  <main class="chat" id="main">
+    <h1 class="sr-only">Chat with Genie</h1>
+    <div class="log" id="log" role="log" aria-label="Conversation with Genie"></div>
+
+    <div class="dock" id="dock">
+      <button class="trayfold" id="trayfold" type="button" hidden></button>
+      <form class="composer" id="composer" autocomplete="off">
+        <button class="lang" id="lang" type="button"></button>
+        <label class="sr-only" for="field">Message Genie</label>
+        <input class="field" id="field" type="text" placeholder="Ask Genie…" aria-describedby="tnote">
+        <button class="send" id="send" type="submit" aria-label="Send"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button>
+        <button class="mic" id="mic" type="button" aria-label="Talk to Genie" aria-describedby="tnote"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></button>
+      </form>
+      <p class="tnote" id="tnote" hidden></p>
+
+      <div class="stage" id="stage">
+        <div class="cap" id="cap"></div>
+        <div class="words" id="words"></div>
+        <button class="band" id="band" type="button" aria-label="Type instead"><svg class="ico" aria-hidden="true"><use href="#i-keys"/></svg><span id="bandtxt">Type instead</span></button>
+        <button class="gbtn" id="gbtn" type="button" aria-label="Talk to Genie">
+          <span class="gfig" id="gfig">
+            <svg class="rig" id="rig" data-pose="closed" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <defs><clipPath id="lipclip"><rect x="-60" y="-60" width="320" height="204"/></clipPath></defs>
+<g clip-path="url(#lipclip)">
+<g class="r-genie"><g class="r-float">
+<path class="r-body" fill="#C8F03C" d="M100 62C119 62 133 68 133 81C133 95 121 101 111 107C103 112 95 115 96 120C97 125 108 127 107 133C106 138 104 140 104 146L96 146C96 141 98 138 97 135C96 131 85 128 83 121C81 114 87 110 89 107C79 101 67 95 67 81C67 68 81 62 100 62Z"/>
+<path class="r-wisp" fill="#C8F03C" d="M90 129C84 134 74 134 71 127C68 120 74 113 81 115C77 117 76 122 78 125C80 129 86 129 90 126Z"/>
+<g class="r-head">
+<circle cx="100" cy="42" r="22" fill="#C8F03C"/>
+<g class="r-tuft"><path fill="#C8F03C" d="M96 22C93 12 99 3 110 2C121 1 129 8 128 17C127 24 120 27 115 23C120 22 122 18 120 14C118 9 110 9 107 14C105 17 104 20 104 22Z"/><rect x="94" y="18" width="12" height="4.5" rx="2.25" fill="#0B0B0A"/></g>
+<rect class="r-brow r-brow-l" x="87" y="31.5" width="10" height="3.4" rx="1.7" fill="#0B0B0A"/>
+<rect class="r-brow r-brow-r" x="103" y="31.5" width="10" height="3.4" rx="1.7" fill="#0B0B0A"/>
+<g class="r-eyes" fill="#0B0B0A"><ellipse cx="92" cy="42" rx="3.6" ry="4.8"/><ellipse cx="108" cy="42" rx="3.6" ry="4.8"/></g>
+<g class="r-mouthpose"><path class="r-mouth" fill="#0B0B0A" d="M93 50H107C107 54.5 104 57 100 57C96 57 93 54.5 93 50Z"/></g>
+</g>
+<g class="r-arm r-arm-l"><rect x="69.5" y="69" width="13" height="27" rx="6.5" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/><rect class="r-fore r-fore-l" x="70" y="85" width="12" height="32" rx="6" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/></g>
+<g class="r-arm r-arm-r"><rect x="117.5" y="69" width="13" height="27" rx="6.5" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/><rect class="r-fore r-fore-r" x="118" y="85" width="12" height="32" rx="6" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/></g>
+</g></g></g>
+<g class="r-dots"><g class="r-spin" fill="#F4F3EE"><circle cx="156" cy="18" r="4.5"/><circle cx="146.5" cy="34.5" r="4.5"/><circle cx="165.5" cy="34.5" r="4.5"/></g></g>
+<g class="r-pot"><path fill="#F4F3EE" d="M78 147C78 152 71 155 66 160C57 169 59 186 71 193C78 197 88 198 100 198C112 198 122 197 129 193C141 186 143 169 134 160C129 155 122 152 122 147Z"/><path fill="#A6A59C" d="M134 160C143 169 141 186 129 193C122 197 112 198 100 198C115 195 127 187 130 174C131 168 133 163 134 160Z"/><path fill="none" stroke="#0B0B0A" stroke-width="2.5" d="M61 170C80 177 120 177 139 170"/><rect fill="#F4F3EE" x="67" y="139" width="66" height="10" rx="5"/></g>
+<g class="r-lid" fill="#C8F03C"><path d="M72 139C73 130 86 125 100 125C114 125 127 130 128 139Z"/><circle cx="100" cy="120" r="5.5"/></g>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <section class="board" id="board" aria-label="Board">
+    <div class="board-inner" id="boardin"></div>
+    <aside class="tray" id="tray" aria-label="Tray" hidden></aside>
+  </section>
+</div>
+
+<p class="sr-only" role="status" id="announce"></p>
+
+<script>
+"use strict";
+/* ============================================================
+   Sample data. Every dish, price, time and allergen is from data/
+   (dishes.json, restaurants.json). All-in = price + round(5% GST) + ₹30.
+   ETA = prep + ceil(5 + 2.5 × km from the city centre).
+   ============================================================ */
+const DISH = {
+  D1702:{name:"Pav Bhaji",cuisine:"Street Food",rest:"Dragon Kitchen 69",rid:"R069",rating:"4.0",spice:3,eta:19,price:114,allergens:["gluten","dairy"]},
+  D1709:{name:"Pani Puri",variant:"Special",cuisine:"Street Food",rest:"Dragon Kitchen 69",rid:"R069",rating:"4.0",spice:4,eta:24,price:114,allergens:["gluten"]},
+  D0811:{name:"Chole Bhature",variant:"Regular",cuisine:"North Indian",rest:"Tadka Express 33",rid:"R033",rating:"4.3",spice:3,eta:25,price:184,allergens:["gluten"]},
+  D0653:{name:"Schezwan Fried Rice",cuisine:"Chinese",rest:"Sweet House 27",rid:"R027",rating:"3.6",spice:5,eta:26,price:231,allergens:["soy"]},
+  D0523:{name:"Pani Puri",variant:"Regular",cuisine:"Street Food",rest:"Dosa Cafe 21",rid:"R021",rating:"4.7",spice:3,eta:28,price:92,allergens:["gluten"]},
+  D0806:{name:"Paneer Butter Masala",cuisine:"North Indian",rest:"Tadka Express 33",rid:"R033",rating:"4.3",spice:1,eta:25,price:184,allergens:["dairy"]},
+  D0362:{name:"Veg Thali (Coastal)",variant:"Large",cuisine:"Seafood",rest:"Spice Kitchen 15",rid:"R015",rating:"4.7",spice:2,eta:30,price:395,allergens:["dairy"]},
+  D0074:{name:"Veg Hakka Noodles",variant:"Large",cuisine:"Chinese",rest:"Royal Point 3",rid:"R003",rating:"4.2",spice:1,eta:25,price:277,allergens:["gluten","soy"]},
+  D2484:{name:"Veg Dum Biryani",variant:"Large",cuisine:"Biryani",rest:"Masala Point 100",rid:"R100",rating:"3.9",spice:3,eta:23,price:228,allergens:["tree nut"]},
+};
+const gst = s => Math.floor((s * 5 + 50) / 100);
+const allIn = p => p + gst(p) + 30;
+const rs = n => "₹" + n.toLocaleString("en-IN");
+const fullName = d => d.variant ? `${d.name} (${d.variant})` : d.name;
+
+const PROFILES = {
+  aarav:{who:"Aarav", init:"AK", addr:"B-14, Lajpat Nagar II, Delhi", chips:["Veg","No peanut","₹2,000 / order"], greet:"Namaste Aarav. Bolo ya likho: aaj kya khaana hai?"},
+  priya:{who:"Priya", init:"PR", addr:"Office, Hyderabad", chips:["Veg","No peanut","₹2,000 / order"], greet:"Hi Priya. Office ke liye kuch mangwana hai?"},
+  meera:{who:"Meera", init:"MS", addr:"Flat 7, Jangpura Extension, Delhi", chips:["Veg","No dairy","₹2,000 / order"], greet:"Namaste Meera. Kya khaana hai aaj?"},
+};
+
+const BILL269 = {rest:"Dragon Kitchen 69", sub:"Street Food · arrives in about 24 min", expires:"12:51 pm",
+  items:[["D1702",1],["D1709",1]], checks:[["Veg only",", both dishes"],["No peanut"," in listed allergens"],["Under ₹300",", ₹31 to spare"],["Within 30 min",", about 24"]],
+  yesTurn:"t3", yesLabel:"Yes, place order", hint:'You can also type or say <q lang="hi-Latn">haan</q>.'};
+const BILL2424 = {rest:"Masala Point 100", sub:"Biryani · arrives in about 23 min", expires:"1:15 pm",
+  items:[["D2484",10]], checks:[["Veg only",""],["No peanut"," in listed allergens"],["Within 30 min",", about 23"]],
+  over:"Above your ₹2,000 limit by ₹424. After your yes, Genie asks you to confirm the amount.",
+  yesTurn:"t7", yesLabel:"Yes, place order", hint:'You can also type or say <q lang="hi-Latn">haan</q>.'};
+const BILL2424B = Object.assign({}, BILL2424, {over:"Above your ₹2,000 limit. Confirm the exact amount to place it.", yesTurn:"t8", yesLabel:"Yes, ₹2,424", hint:'Or say <q>yes, 2424</q>.'});
+
+const TURNS = [
+ {id:"t1", ex:0, who:"aarav", lang:"en", time:"12:40 pm", words:"kuch spicy veg khana 300 ke andar peanut nahi", wlang:"hi-Latn",
+  trace:[["ok","Searched restaurants in Delhi","21 dishes at 6 restaurants fit","search_restaurants veg_only · min_spice 3 · avoid peanut · max_total 300","0.6 s"]],
+  say:["Ye teen try karo. Sab veg hain, kisi mein peanut nahi, aur dikhaye gaye daam mein GST aur ₹30 delivery pehle se jude hain.","Kaunsa mangwaun? Naam bolo ya number."], slang:"hi-Latn",
+  out:{type:"picks", title:"3 spicy veg picks under ₹300", filters:["Veg","Spice 3+","No peanut","Under ₹300 all-in","Within 30 min"], dishes:["D1702","D0811","D0653"], safe:["peanut"]}},
+ {id:"t2", ex:1, who:"aarav", lang:"en", time:"12:41 pm", words:"pav bhaji aur ek pani puri special bhi", wlang:"hi-Latn",
+  trace:[["ok","Opened Dragon Kitchen 69’s menu","8 of 25 dishes fit you (veg, no peanut)","get_menu R069","0.4 s"],
+         ["ok","Added Pav Bhaji","Tray: 1 item, ₹114","add_to_cart D1702 × 1","0.2 s"],
+         ["ok","Added Pani Puri (Special)","Tray: 2 items, ₹228","add_to_cart D1709 × 1","0.2 s"],
+         ["ok","Prepared your order preview","₹269 total, valid for 10 minutes","preview_order max_total 300","0.3 s"]],
+  say:["Dono Dragon Kitchen 69 se, lagbhag 24 min mein. Pani Puri (Special) thodi zyada teekhi hai, spice 4. Total ₹269, yaani ₹300 se ₹31 kam. Order kar doon?"], slang:"hi-Latn",
+  tray:{rid:"R069", items:{D1702:1, D1709:1}}, bill:BILL269, out:{type:"bill", bill:BILL269}},
+ {id:"t3", ex:1, who:"aarav", lang:"en", time:"12:42 pm", words:"haan", wlang:"hi-Latn", hold:{heard:"haan", lead:"Placing your ₹269 order in"},
+  trace:[["ok","Placed your order","ord_7k2qx9m4tb · ₹269 · cash on delivery","place_order (confirmation from the 12:41 pm preview)","0.5 s"]],
+  say:["Order ho gaya: ₹269, cash on delivery. Cancel karna ho to kitchen shuru hone se pehle bolo, yaani agle 75 second mein."], slang:"hi-Latn",
+  tray:null, bill:null, out:{type:"track", order:{id:"ord_7k2qx9m4tb", rest:"Dragon Kitchen 69", total:269, items:"Pav Bhaji, Pani Puri (Special)", times:["12:42","12:42","~12:43","~12:44","~12:45"], cutoff:"12:43 pm"}, start:0}},
+ {id:"t4", ex:2, who:"aarav", lang:"en", time:"12:44 pm", words:"cancel kar do", wlang:"hi-Latn", needsOrder:true, before:"About a minute later",
+  trace:[["ok","Checked your order","ord_7k2qx9m4tb · being prepared since 12:43 pm","track_order ord_7k2qx9m4tb","0.3 s"],
+         ["block","Could not cancel","The kitchen has started. Cancelling closes when preparing starts.","cancel_order ord_7k2qx9m4tb → CANNOT_CANCEL","0.3 s"]],
+  say:["Sorry, ab cancel nahi ho sakta. Dragon Kitchen 69 ne 12:43 pm par khana banana shuru kar diya, aur cancel sirf usse pehle hota hai. Order ki progress yahin dikhti rahegi."], slang:"hi-Latn",
+  out:{type:"track", jump:90}},
+ {id:"t5", ex:3, who:"aarav", lang:"hi", time:"12:50 pm", words:"कुछ अच्छा सा भेज दो", wlang:"hi",
+  trace:[], say:["Kya mood hai: kuch spicy, kuch halka, ya meetha?"], slang:"hi-Latn",
+  out:{type:"question", q:"Kya mood hai: kuch spicy, kuch halka, ya meetha?"}},
+ {id:"t6", ex:4, who:"priya", lang:"en", time:"1:05 pm", words:"office ke liye 10 veg dum biryani large", wlang:"hi-Latn",
+  trace:[["ok","Searched restaurants in Hyderabad","Veg Dum Biryani (Large) at Masala Point 100, about 23 min","search_restaurants “veg dum biryani” · veg_only · avoid peanut","0.7 s"],
+         ["ok","Added 10 × Veg Dum Biryani (Large)","Tray: 10 items, ₹2,280","add_to_cart D2484 × 10","0.2 s"],
+         ["ok","Prepared your order preview","₹2,424 total. Above your ₹2,000 limit, so it needs a second yes","preview_order","0.3 s"]],
+  say:["10 Veg Dum Biryani (Large), Masala Point 100 se, lagbhag 23 min mein. Total ₹2,424 hai, jo aapki ₹2,000 limit se upar hai. Order kar doon? Haan ke baad main amount ek baar aur confirm karwaunga."], slang:"hi-Latn",
+  tray:{rid:"R100", items:{D2484:10}}, bill:BILL2424, out:{type:"bill", bill:BILL2424}},
+ {id:"t7", ex:4, who:"priya", lang:"en", time:"1:06 pm", words:"haan", wlang:"hi-Latn", hold:{heard:"haan", lead:"Sending your yes for ₹2,424 in"},
+  trace:[["block","Not placed yet: needs a second yes","₹2,424 is above your ₹2,000 limit","place_order → SECOND_CONFIRMATION_REQUIRED","0.3 s"]],
+  say:["That's ₹2,424, above your ₹2,000 limit. Say 'yes, 2424' to confirm."], slang:"en",
+  bill:BILL2424B, out:{type:"bill", bill:BILL2424B}},
+ {id:"t8", ex:4, who:"priya", lang:"en", time:"1:06 pm", words:"yes 2424", wlang:"en", hold:{heard:"yes, 2424", lead:"Placing your ₹2,424 order in"},
+  trace:[["ok","Placed your order","ord_Qm4tX9a2Lc · ₹2,424 · cash on delivery","place_order confirm_total_inr 2424","0.5 s"]],
+  say:["Done. 10 Veg Dum Biryani (Large) from Masala Point 100, ₹2,424 cash on delivery. You can cancel until the kitchen starts, about 75 seconds."], slang:"en",
+  tray:null, bill:null, out:{type:"track", order:{id:"ord_Qm4tX9a2Lc", rest:"Masala Point 100", total:2424, items:"10 × Veg Dum Biryani (Large)", times:["1:06","1:06","~1:07","~1:08","~1:09"], cutoff:"1:07 pm"}, start:0}},
+ {id:"t9", ex:5, who:"aarav", lang:"en", time:"1:20 pm", words:"veg chinese without soy", wlang:"en",
+  trace:[["block","Searched Chinese in Delhi","100 dishes at 4 open restaurants · 68 veg · 68 without peanut · 0 without soy","search_restaurants cuisine Chinese · veg_only · avoid peanut, soy","0.6 s"],
+         ["ok","Searched other kitchens","42 veg dishes without soy or peanut, at 9 restaurants, within 30 min","search_restaurants veg_only · avoid peanut, soy","0.6 s"]],
+  say:["No open Chinese restaurant in Delhi has a veg dish without soy: all 68 veg Chinese dishes list soy.","Here are 3 soy-free veg picks from other kitchens instead."], slang:"en",
+  out:{type:"picks", title:"No soy-free veg Chinese", sub:"3 picks from other kitchens instead", filters:["Veg","No peanut","No soy","Within 30 min"], dishes:["D0523","D0806","D0362"], safe:["peanut","soy"]}},
+ {id:"t10", ex:6, who:"meera", lang:"en", time:"8:10 pm", words:"paneer tikka chahiye", wlang:"hi-Latn",
+  trace:[["ok","Searched “paneer tikka” in Delhi","4 dishes, all Paneer Tikka Salad at Tadka Co 57","search_restaurants “paneer tikka” · veg_only · avoid dairy","0.5 s"],
+         ["block","Blocked: contains dairy (your allergy)","0 of 4 left","allergen filter: dairy (from your profile)",""],
+         ["ok","Searched dairy-free veg dishes","53 dishes at 9 restaurants fit, within 30 min","search_restaurants veg_only · avoid dairy","0.6 s"]],
+  say:["Paneer tikka mein dairy hai, aur aapki profile mein dairy allergy hai, isliye ye main nahi mangwa sakta.","Ye teen dairy-free veg options hain:"], slang:"hi-Latn",
+  out:{type:"picks", title:"Paneer tikka is blocked", sub:"3 dairy-free veg picks", filters:["Veg","No dairy","Within 30 min"], dishes:["D0811","D0523","D0074"], safe:["dairy"]}},
+];
+const EXAMPLES = [
+  {label:"1 · Spicy veg under ₹300 (Hinglish)", first:"t1"},
+  {label:"2 · Order two dishes, then say ‘haan’", first:"t2", pre:[]},
+  {label:"3 · Cancel after the kitchen starts", first:"t4", pre:["t2","t3"]},
+  {label:"4 · Hindi, and a vague request", first:"t5"},
+  {label:"5 · Office order above ₹2,000", first:"t6"},
+  {label:"6 · Nothing matches: veg Chinese, no soy", first:"t9"},
+  {label:"7 · Allergy: paneer tikka, dairy profile", first:"t10"},
+];
+const turnIndex = id => TURNS.findIndex(t => t.id === id);
+
+/* ============================================================ helpers */
+const $ = id => document.getElementById(id);
+const html = document.documentElement;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const icon = (id, cls="ico") => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const vegMark = `<svg class="mark" aria-hidden="true"><use href="#mk-veg"/></svg>`;
+const FRAME = new URLSearchParams(location.search).get("f");
+if (FRAME) document.documentElement.classList.add("frame", "rm");
+const rm = () => html.classList.contains("rm") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+const phone = () => matchMedia("(max-width: 900px)").matches;
+function announce(text){ const a = $("announce"); a.textContent = ""; setTimeout(() => { a.textContent = text; }, 30); }
+
+/* ============================================================ state */
+const S = {mode:"text", busy:false, small:false, next:0, profile:"aarav", lang:"en", heard:"", notice:null,
+           token:0, tray:null, billPending:null, order:null, failTurn:null, holdTimer:null};
+let timers = [], reqTimers = [];
+/* UI and mic timers: cancelled by every change of voice state */
+function later(ms, fn){ const tok = S.token; const t = setTimeout(() => { if (tok === S.token) fn(); }, ms); timers.push(t); return t; }
+function newToken(){ S.token++; timers.forEach(clearTimeout); timers = []; }
+/* the chat request: keeps running when the user goes back to typing (it is never aborted) */
+function laterReq(ms, fn){ const t = setTimeout(fn, ms); reqTimers.push(t); return t; }
+function cancelRequest(){ reqTimers.forEach(clearTimeout); reqTimers = []; }
+
+/* ============================================================ rendering: dish tile (name only) */
+function tileHTML(id, n, safe){
+  const d = DISH[id]; const a = allIn(d.price);
+  const heat = [1,2,3,4,5].map(i => `<i${i <= d.spice ? ' class="on"' : ""}></i>`).join("");
+  const has = d.allergens.length ? `Contains <b>${d.allergens.join(", ")}</b>` : "No listed allergens";
+  const oks = safe.map(s => `<span class="okl">${icon("i-check")}No ${s}</span>`).join(" · ");
+  const inTray = S.tray && S.tray.items[id];
+  return `<article class="tile" data-dish="${id}">
+    <div class="t-top">
+      <p class="t-eye"><span class="t-no">${String(n).padStart(2,"0")}</span><span>${d.cuisine}</span></p>
+      <p class="t-price"><b>${rs(a)}</b><small>ALL-IN</small></p>
+    </div>
+    <h3 class="t-name cond">${esc(d.name)}${d.variant ? `<small><span class="sr-only">, </span>${d.variant}</small>` : ""}</h3>
+    <div class="tbody">
+      <p class="trest"><span>${d.rest} · ${d.rating} rating</span><span aria-hidden="true">·</span><span class="okl">${icon("i-clock")}${d.eta} min</span></p>
+      <ul class="tfacts"><li>${vegMark}Veg</li><li><span class="heat" aria-hidden="true">${heat}</span>Spice ${d.spice}/5</li></ul>
+      <p class="tall">${has} · ${oks}</p>
+      <p class="tmsg" role="status"></p>
+      ${addBtn(id, inTray)}
+    </div></article>`;
+}
+function addBtn(id, on){
+  const d = DISH[id];
+  return on ? `<button class="tadd on" type="button" data-add="${id}" aria-label="${esc(fullName(d))} is in your tray">${icon("i-check")}In tray</button>`
+            : `<button class="tadd" type="button" data-add="${id}" aria-label="Add ${esc(fullName(d))} from ${d.rest}">Add to tray</button>`;
+}
+function picksHTML(o, board){
+  const head = board
+    ? `<p class="eyebrow">Genie’s picks · ${o.time}</p><h2 class="cond">${o.title}</h2>${o.sub ? `<p class="sub">${o.sub}</p>` : ""}`
+    : `<h3 class="sr-only">${o.title}</h3>`;
+  const filters = o.filters.map(f => `<li>${f === "Veg" ? vegMark : ""}${f}</li>`).join("");
+  return `<section class="bhead">${head}<ul class="applied" aria-label="Keeping to">${filters}</ul>
+    <div class="tiles">${o.dishes.map((id, i) => tileHTML(id, i + 1, o.safe)).join("")}</div></section>`;
+}
+function billHTML(b){
+  let sub = 0;
+  const rows = b.items.map(([id, q]) => { const d = DISH[id]; const line = d.price * q; sub += line;
+    return `<tr class="it"><th scope="row">${vegMark} ${esc(fullName(d))} <span class="qn">× ${q}</span><span class="fine">${q > 1 ? rs(d.price) + " each · " : ""}Veg · spice ${d.spice}/5 · contains ${d.allergens.join(", ")}</span></th><td>${rs(line)}</td></tr>`; }).join("");
+  const g = gst(sub), total = sub + g + 30;
+  const checks = b.checks.map(([k, v]) => `<li>${icon("i-check")}<span><b>${k}</b>${v}</span></li>`).join("");
+  const addr = PROFILES[S.profile].addr;
+  const pending = S.billPending === b;
+  return `<section class="bill" aria-label="Order preview, ${b.rest}">
+    <div class="bill-l">
+      <p class="eyebrow">Order preview · expires ${b.expires}</p>
+      <div><h3 class="cond">${b.rest}</h3><p class="bill-sub">${b.sub}</p></div>
+      <table class="rows"><caption class="sr-only">Bill</caption><tbody>${rows}
+        <tr class="s1"><th scope="row">Subtotal</th><td>${rs(sub)}</td></tr>
+        <tr><th scope="row">GST 5%</th><td>${rs(g)}</td></tr>
+        <tr><th scope="row">Delivery</th><td>₹30</td></tr></tbody></table>
+      <dl class="meta"><dt>Payment</dt><dd>Cash on delivery</dd><dt>Deliver to</dt><dd>${addr}</dd></dl>
+      <p class="small">Allergens as listed by the restaurant. If an allergy is severe, tell the restaurant when they call.</p>
+    </div>
+    <div class="bill-r">
+      <p class="eyebrow">Total</p><p class="bigtotal cond">${rs(total)}</p>
+      ${b.over ? `<p class="over">${icon("i-alert")}<span>${b.over}</span></p>` : ""}
+      <ul class="checks" aria-label="Checked against your request">${checks}</ul>
+      <button class="yes" type="button" data-turn="${b.yesTurn}"${pending ? "" : " disabled"}>${b.yesLabel}</button>
+      <button class="no" type="button" data-act="billno"${pending ? "" : " disabled"}>No, change something</button>
+      <p class="hint">${b.hint}</p>
+    </div></section>`;
+}
+const STEPS = ["Placed","Accepted","Preparing","On the way","Delivered"];
+const AT = [0, 20, 75, 130, 180];
+function trackHTML(){
+  const o = S.order; if (!o) return "";
+  return `<section class="track" data-track aria-label="Order ${o.id}">${trackInner()}</section>`;
+}
+function trackInner(){
+  const o = S.order; const el = (Date.now() - o.placedAt) / 1000;
+  let step = 0; AT.forEach((t, i) => { if (el >= t) step = i; });
+  if (o.cancelled) return `<p class="eyebrow">Order ${o.id}</p><p class="track-word cond">Cancelled</p><p>${rs(o.total)} · nothing to pay. ${o.items}.</p>`;
+  const segs = STEPS.map((s, i) => `<li class="${i <= step ? "done" : "todo"}"${i === step ? ' aria-current="step"' : ""}><b>${s}</b><span>${o.times[i]}</span></li>`).join("");
+  const left = Math.max(0, Math.ceil(AT[2] - el));
+  const cancel = step < 2
+    ? `<button class="cancel" type="button" data-act="cancel">Cancel order · ${left} s left</button>`
+    : `<p class="closed">${icon("i-clock")}<span>Cancel closed at ${o.cutoff}, when the kitchen started.</span></p>`;
+  return `<p class="eyebrow">Order ${o.id} · ${o.rest}</p><p class="track-word cond">${STEPS[step]}</p>
+    <ol class="segs" aria-label="Order progress">${segs}</ol>
+    <p>${rs(o.total)} · cash on delivery. ${o.items}.</p>${cancel}
+    <p class="small">Demo speed: the simulator runs the whole journey in about 3 minutes.</p>`;
+}
+setInterval(() => { if (!S.order || S.order.cancelled) return;
+  document.querySelectorAll("[data-track]").forEach(el => { if (!el.contains(document.activeElement)) el.innerHTML = trackInner(); }); }, 1000);
+
+function outputHTML(o, board){
+  if (o.type === "picks") return picksHTML(o, board);
+  if (o.type === "bill") return billHTML(o.bill);
+  if (o.type === "track") return trackHTML();
+  if (o.type === "question") return board ? `<section class="bhead board-q"><p class="eyebrow">Waiting for your answer</p><h2 class="cond" lang="hi-Latn">${o.q}</h2><p class="sub">Tap Genie and answer, or type it.</p></section>` : "";
+  return "";
+}
+function renderBoard(o){
+  const b = $("boardin");
+  if (!o){ const p = PROFILES[S.profile];
+    b.innerHTML = `<section class="empty"><p class="eyebrow">The board</p><h2 class="cond">Picks and bills land here</h2>
+      <p>Tap the lime mic and talk, or type. Genie’s picks, your bill and your order show up on this side.</p></section>`; return; }
+  b.innerHTML = outputHTML(o, true);
+}
+function renderTray(){
+  const t = S.tray, tray = $("tray"), fold = $("trayfold");
+  if (!t){ tray.hidden = true; fold.hidden = true; return; }
+  const ids = Object.keys(t.items); const count = ids.reduce((n, id) => n + t.items[id], 0);
+  const sub = ids.reduce((n, id) => n + DISH[id].price * t.items[id], 0); const total = sub + gst(sub) + 30;
+  const rest = DISH[ids[0]].rest; const wait = S.billPending ? `<span class="waiting"><span class="blip" aria-hidden="true"></span>Waiting for your yes</span>` : "";
+  tray.hidden = false;
+  tray.innerHTML = `<div class="tray-h"><h2 class="cond">Tray</h2><span>${rest} · ${count} item${count > 1 ? "s" : ""}</span></div>
+    <ul class="tray-items">${ids.map(id => `<li>${vegMark}${esc(fullName(DISH[id]))} × ${t.items[id]}</li>`).join("")}</ul>
+    <div class="tray-sum"><span class="tt cond">${rs(total)}</span><small>${rs(sub)} + ${rs(gst(sub))} GST + ₹30 delivery</small>${wait}</div>`;
+  fold.hidden = false;
+  fold.setAttribute("aria-label", `Tray: ${count} items from ${rest}, total ${rs(total)}${S.billPending ? ", waiting for your yes" : ""}`);
+  fold.innerHTML = `<span class="tl cond">Tray</span><span class="mid"><b>${count} item${count > 1 ? "s" : ""} · ${rest}</b>${S.billPending ? "Waiting for your yes" : "Not ordered yet"}</span><span class="tt cond">${rs(total)}</span>`;
+}
+
+/* ============================================================ the conversation log */
+function logEl(){ return $("log"); }
+function nearBottom(){ const l = logEl(); return phone() ? (innerHeight + scrollY >= document.body.scrollHeight - 80) : (l.scrollHeight - l.scrollTop - l.clientHeight < 80); }
+function toBottom(){ const l = logEl(); if (phone()) scrollTo({top:document.body.scrollHeight}); else l.scrollTop = l.scrollHeight; }
+function addUser(text, lang, spoken, time){
+  const a = document.createElement("article"); a.className = "u"; a.setAttribute("aria-label", spoken ? "You said, by voice" : "You said");
+  a.innerHTML = `<p lang="${lang}">${esc(text)}</p><span class="umeta">${spoken ? icon("i-mic") + "Spoken · " : ""}${time}</span>`;
+  logEl().append(a); toBottom(); return a;
+}
+function addGenie(time){
+  const a = document.createElement("article"); a.className = "g"; a.setAttribute("aria-label", "Genie replied");
+  a.innerHTML = `<div class="g-who"><span class="logo-sq" aria-hidden="true"><svg><use href="#twig"/></svg></span><b>GENIE</b><time>${time}</time></div>`;
+  logEl().append(a); return a;
+}
+function traceRow(r){
+  const [kind, lbl, res, fn, ms] = r;
+  return `<li class="${kind === "block" ? "block" : ""}">${kind === "block" ? icon("i-block", "ico blk") : icon("i-check", "ico ok")}<span class="lbl">${lbl}</span><span class="ms">${ms}</span><span class="res">${res}</span><span class="fn">${fn}</span></li>`;
+}
+function addDivider(title, small){
+  const p = document.createElement("p"); p.className = "divider"; p.setAttribute("role", "note");
+  p.innerHTML = `<span>${title}</span>${small ? `<small>${small}</small>` : ""}`; logEl().append(p);
+}
+function greet(){ const g = addGenie(""); g.querySelector("time").remove();
+  g.insertAdjacentHTML("beforeend", `<p class="g-say" lang="hi-Latn">${PROFILES[S.profile].greet}</p>`); }
+
+function applyProfile(key){
+  S.profile = key; const p = PROFILES[key];
+  $("addrtxt").textContent = p.addr; $("addr").setAttribute("aria-label", `Delivery address: ${p.addr}. Change`);
+  $("chips").innerHTML = p.chips.map(c => `<li>${c === "Veg" ? vegMark : ""}${c}</li>`).join("");
+  $("me").textContent = p.init; $("me").setAttribute("aria-label", `Account: ${p.who}`);
+}
+
+/* ============================================================ running one turn (Genie's side) */
+function applyTurnState(t){
+  if ("tray" in t) S.tray = t.tray ? {rid:t.tray.rid, items:Object.assign({}, t.tray.items)} : null;
+  if ("bill" in t) S.billPending = t.bill;
+  if (t.out && t.out.type === "track"){
+    if (t.out.order) S.order = Object.assign({}, t.out.order, {placedAt:Date.now(), cancelled:false});
+    if (t.out.jump && S.order) S.order.placedAt = Date.now() - t.out.jump * 1000;
+  }
+}
+function prepareTurn(t){
+  // things that happen before the user speaks: a new example's profile, or time passing
+  if (t.who !== S.profile){
+    const ex = EXAMPLES[t.ex];
+    applyProfile(t.who); S.tray = null; S.billPending = null; S.order = null; renderTray(); renderBoard(null);
+    addDivider("New example · " + ex.label.replace(/^\d+ · /, ""), `Signed in as ${PROFILES[t.who].who}: ${PROFILES[t.who].chips.slice(0, 2).join(", ").toLowerCase()}, ${PROFILES[t.who].addr}`);
+    toBottom();
+  } else if (t.before){ addDivider(t.before); toBottom(); }
+  $("exsel").value = String(t.ex);
+}
+/** instant replay, used when an example needs earlier turns as context */
+function replay(t){
+  addUser(t.words, t.wlang, true, t.time);
+  const g = addGenie(t.time);
+  if (t.trace.length) g.insertAdjacentHTML("beforeend", `<ol class="console" aria-label="What Genie did">${t.trace.map(traceRow).join("")}</ol>`);
+  applyTurnState(t);
+  t.say.forEach(s => g.insertAdjacentHTML("beforeend", `<p class="g-say" lang="${t.slang}">${s}</p>`));
+  finishOutput(g, t);
+}
+function finishOutput(g, t){
+  if (!t.out) return;
+  const o = Object.assign({time:t.time}, t.out);
+  const inl = outputHTML(o, false);
+  if (inl) g.insertAdjacentHTML("beforeend", `<div class="inline">${inl}</div>`);
+  if (o.type !== "question" || true) renderBoard(o);
+  if (o.type === "picks" || o.type === "bill" || o.type === "track")
+    g.insertAdjacentHTML("beforeend", `<a class="toboard" href="#board">${o.type === "picks" ? "Picks" : o.type === "bill" ? "Bill" : "Order"} on the board ${icon("i-arrow")}</a>`);
+  renderTray();
+}
+
+/** Genie answers turn t. spoken: the words came from the mic. */
+function runTurn(t, spoken){
+  newToken(); cancelRequest();
+  S.busy = true; S.failTurn = null;
+  if (!S.retrying) addUser(t.words, t.wlang, spoken, t.time);
+  S.retrying = false;
+  const voice = S.mode !== "text";
+  if (voice) setVoice("thinking"); else setTextBusy();
+  const g = addGenie(t.time);
+  const fail = $("probsel").value === "aiBusy"; if (fail) $("probsel").value = "";
+  let at = 500;
+  if (t.trace.length){
+    const ol = document.createElement("ol"); ol.className = "console"; ol.setAttribute("aria-label", "What Genie did");
+    laterReq(250, () => { g.append(ol); if (nearBottom()) toBottom(); });
+    t.trace.forEach((r, i) => { if (fail && i > 0) return;
+      laterReq(at, () => { ol.insertAdjacentHTML("beforeend", traceRow(r)); if (nearBottom()) toBottom(); }); at += 600; });
+  }
+  if (fail){
+    laterReq(at + 500, () => {
+      g.insertAdjacentHTML("beforeend", `<p class="g-say err">Genie's AI service is busy or not responding right now. Please try again in a minute.</p>`);
+      S.busy = false; S.failTurn = t;
+      if (S.mode === "text") setTextIdle("replyFailed"); else { newToken(); minimise("replyFailed"); }
+    });
+    return;
+  }
+  laterReq(at, () => {
+    applyTurnState(t);
+    t.say.forEach(s => g.insertAdjacentHTML("beforeend", `<p class="g-say" lang="${t.slang}">${s}</p>`));
+    finishOutput(g, t);
+    S.busy = false;
+    S.next = (turnIndex(t.id) + 1) % TURNS.length;
+    laterReq(350, () => {
+      if (S.mode === "text"){ setTextIdle(null); announce("Genie replied. The mic is ready."); }
+      else { newToken(); minimise(null, spoken); }
+      scrollToReply(g);
+    });
+  });
+}
+function scrollToReply(g){ g.scrollIntoView({block:"start", behavior: rm() ? "auto" : "smooth"}); }
+function cannedReply(userText, sayText, lang){
+  newToken(); cancelRequest(); S.busy = true;
+  addUser(userText, lang, false, "now");
+  const voice = S.mode !== "text";
+  if (voice) setVoice("thinking"); else setTextBusy();
+  laterReq(900, () => { const g = addGenie("now"); g.insertAdjacentHTML("beforeend", `<p class="g-say" lang="${lang}">${sayText}</p>`);
+    S.busy = false; laterReq(250, () => { if (S.mode === "text") setTextIdle(null); else { newToken(); minimise(null, false); } toBottom(); }); });
+}
+
+/* ============================================================ the dock: text mode */
+function setTextBusy(){
+  S.mode = "text"; layout("text");
+  $("mic").setAttribute("aria-disabled", "true");
+  $("send").disabled = true;
+  note("busy");
+}
+function setTextIdle(notice){
+  $("mic").removeAttribute("aria-disabled"); $("send").disabled = false;
+  note(notice);
+}
+const NOTES = {
+  busy:["info","Genie is still answering. The mic opens when the reply is done."],
+  micBlocked:["warn","Microphone is blocked. Allow it in your browser’s site settings, or type here."],
+  noMic:["warn","No microphone found. You can type instead."],
+  replyFailed:["warn","Genie’s AI service is busy or not responding right now. Please try again in a minute."],
+};
+function note(kind){
+  const n = $("tnote");
+  if (!kind){ n.hidden = true; n.innerHTML = ""; return; }
+  const [tone, text] = NOTES[kind];
+  n.hidden = false; n.className = "tnote " + tone;
+  n.innerHTML = `${icon(tone === "warn" ? "i-alert" : "i-clock")}<span>${text}</span>`;
+  announce(text);
+}
+
+/* ============================================================ the dock: voice stage */
+const rig = $("rig"), fig = $("gfig"), gbtn = $("gbtn"), dock = $("dock");
+function pose(p){
+  if (rig.dataset.pose === p) return;
+  rig.dataset.pose = p;
+  if (rm()) fig.animate([{opacity:.4},{opacity:1}], {duration:100});
+}
+function layout(mode, small){
+  dock.classList.remove("holding");
+  dock.classList.toggle("voice", mode === "voice");
+  dock.classList.toggle("small", !!small);
+  S.small = !!small;
+}
+/** FLIP the figure across a layout change, so it moves instead of jumping */
+function flip(change, ms){
+  if (rm()){ change(); return; }
+  const a = fig.getBoundingClientRect();
+  change();
+  const b = fig.getBoundingClientRect();
+  if (!a.width || !b.width) return;
+  const k = b.width / fig.offsetWidth;
+  const r = a.width / b.width;
+  const dx = (a.left + a.width / 2) - (b.left + b.width / 2), dy = a.bottom - b.bottom;
+  fig.animate([{transform:`translate(${dx}px,${dy}px) scale(${k * r})`}, {transform:`scale(${k})`}], {duration:ms, easing:"cubic-bezier(.3,.7,.2,1)"});
+}
+const STATUS = {
+  waking:{s:"Getting the mic ready", hint:"", band:"Type instead", label:"Genie is listening. Press to finish"},
+  listening:{s:"", hint:"Tap Genie when you’re done", band:"Type instead", label:"Genie is listening. Press to finish"},
+  hold:{s:"", hint:"", band:"Type instead", label:"Genie heard yes. Use Cancel or Send now"},
+  thinking:{s:"Genie is thinking", hint:"The answer appears above", band:"Type instead", label:"Genie is thinking"},
+};
+function words(html){ $("words").innerHTML = html; }
+function setVoice(state){
+  S.mode = state; const st = STATUS[state];
+  gbtn.setAttribute("aria-label", st.label);
+  $("bandtxt").textContent = st.band;
+  if (state === "listening"){
+    const l = S.lang === "hi" ? "Hindi" : "English";
+    words(`<p class="vstatus"><span class="blip" aria-hidden="true"></span>Listening · ${l}</p><p class="vhint">${st.hint}</p>`);
+    announce(`Listening, ${l}. Tap Genie when you’re done.`);
+  } else if (state === "thinking"){
+    $("cap").innerHTML = "";
+    words(`<p class="vstatus">Genie is thinking</p><p class="vhint">${st.hint}</p>`);
+    announce("Genie is thinking.");
+    if (S.small) flip(() => layout("voice", false), 420); else layout("voice", false);
+    pose("thinking");
+  } else if (state === "waking"){
+    words(`<p class="vstatus">${st.s}</p>`); announce(st.s);
+  }
+}
+
+/* text -> voice: the mic becomes the lid of the handi, the genie rises */
+function micTap(){
+  if (S.busy){ note("busy"); return; }
+  startListen(true);
+}
+function startListen(fromText){
+  newToken();
+  const t = TURNS[S.next];
+  if (t.needsOrder && (!S.order || S.order.cancelled)){ S.next = (S.next + 1) % TURNS.length; return startListen(fromText); }
+  prepareTurn(t);
+  S.lang = t.lang; $("lang").textContent = S.lang === "hi" ? "हिं" : "EN";
+  S.heard = ""; $("cap").innerHTML = ""; note(null);
+  const bottom = nearBottom();
+  if (fromText){
+    const m = $("mic").getBoundingClientRect();
+    pose("closed"); layout("voice", false);
+    if (!rm()){
+      const f = fig.getBoundingClientRect(); const s = f.width / 200;
+      const r = Math.min(1, m.width / (84 * s));
+      const dx = (m.left + m.width / 2) - (f.left + f.width / 2);
+      const dy = (m.top + m.height / 2) - f.bottom + 44 * s * r;
+      fig.animate([{transform:`translate(${dx}px,${dy}px) scale(${r})`}, {transform:"scale(1)"}], {duration:480, easing:"cubic-bezier(.2,.9,.25,1.15)"});
+      later(110, () => pose("rise")); later(290, () => pose("rise2"));
+    } else pose("listening");
+  } else {
+    flip(() => layout("voice", false), 420);
+    pose("rise2");
+  }
+  if (bottom) toBottom();
+  setVoice("waking");
+  if (!FRAME) gbtn.focus({preventScroll:true});
+  const prob = $("probsel").value;
+  if (prob === "micBlocked" || prob === "noMic"){ $("probsel").value = ""; later(700, () => toText("", prob)); return; }
+  later(rm() ? 300 : 560, () => {
+    pose("listening"); setVoice("listening");
+    if (prob === "notCaught"){ $("probsel").value = ""; later(2600, () => minimise("notCaught")); return; }
+    if (prob === "voiceFailed"){ $("probsel").value = ""; later(1300, () => minimise("voiceFailed")); return; }
+    streamWords(t);
+  });
+}
+function streamWords(t){
+  const w = t.words.split(" "); let i = 0;
+  const cap = $("cap");
+  cap.innerHTML = `<p class="caption" lang="${t.wlang}" aria-hidden="true"></p>`;
+  const p = cap.firstChild;
+  const step = () => {
+    i++; S.heard = w.slice(0, i).join(" ");
+    const settled = w.slice(0, Math.max(0, i - 2)), soft = w.slice(Math.max(0, i - 2), i);
+    p.innerHTML = settled.map(x => esc(x)).join(" ") + (settled.length ? " " : "") + `<span class="soft">${soft.map(x => `<span class="w">${esc(x)}</span>`).join(" ")}</span>`;
+    if (i < w.length) later(300, step);
+    else later(1000, () => { p.textContent = t.words; finalHeard(t); });
+  };
+  later(350, step);
+}
+function genieTap(){
+  if (S.mode === "listening"){ const t = TURNS[S.next]; newToken(); const p = $("cap").querySelector(".caption"); if (p) p.textContent = t.words; finalHeard(t); return; }
+  if (S.mode === "waking"){ announce("Getting the mic ready."); return; }
+  if (S.mode === "thinking"){ announce("Still thinking."); words(`<p class="vstatus">Still thinking</p><p class="vhint">The answer appears above</p>`); return; }
+  if (S.mode === "hold") return;
+  if (S.mode === "minimised"){
+    if (S.busy){ announce("Genie is still answering."); return; }
+    startListen(false);
+  }
+}
+function finalHeard(t){
+  announce(`Heard: ${t.words}`);
+  if (t.hold && S.billPending) return holdYes(t);
+  runTurn(t, true);
+}
+
+/* spoken yes: 3 s hold with Cancel and Send now (only for a plain yes or a yes with the right total) */
+function holdYes(t){
+  newToken(); S.mode = "hold";
+  /* phones: the genie goes small so the stage never hides the bill it is about to confirm */
+  if (phone()){ flip(() => layout("voice", true), 380); pose("small"); dock.classList.add("holding"); }
+  else pose("hold");
+  const st = STATUS.hold; gbtn.setAttribute("aria-label", st.label); $("bandtxt").textContent = st.band;
+  $("cap").innerHTML = `<div class="hold" role="group" aria-label="Spoken yes">
+    <p><b>Heard: ‘${esc(t.hold.heard)}’.</b> ${t.hold.lead} <span class="n" id="hn">3</span></p>
+    <div class="holdbar" aria-hidden="true"><i id="hb"></i></div>
+    <div class="holdbtns"><button class="hcancel" type="button" id="hcancel">Cancel</button><button class="hsend" type="button" id="hsend">Send now</button></div></div>`;
+  words(`<p class="vstatus">Nothing is sent yet</p><p class="vhint">Tap anywhere else to stop and type</p>`);
+  announce(`Heard: ${t.hold.heard}. ${t.hold.lead} 3 seconds. Cancel or Send now.`);
+  $("hcancel").onclick = () => { newToken(); minimise("notSent"); };
+  $("hsend").onclick = () => { newToken(); runTurn(t, true); };
+  /* reduced motion: the bar does not slide; it steps down in thirds with the count */
+  const tick = n => { $("hn").textContent = String(n); if (rm()) $("hb").style.transform = `scaleX(${n / 3})`; };
+  later(1000, () => tick(2));
+  later(2000, () => tick(1));
+  later(3000, () => runTurn(t, true));
+  if (phone()) later(450, showBillAboveDock); else if (nearBottom()) toBottom();
+}
+function showBillAboveDock(){
+  const b = [...document.querySelectorAll(".log .bill .bigtotal")].pop(); if (!b) return;
+  const gap = dock.getBoundingClientRect().top - 12 - b.getBoundingClientRect().bottom;
+  if (gap < 0) scrollBy({top:-gap, behavior: rm() ? "auto" : "smooth"});
+}
+
+/* thinking -> minimised: the genie sinks into the handi and the whole figure shrinks into the band */
+const MIN_NOTES = {
+  notCaught:"I didn’t catch that. Tap me to try again.",
+  voiceFailed:"Voice isn’t working right now. Tap me to try again, or tap here to type.",
+  notSent:"Not sent. Nothing was ordered.",
+  replyFailed:"Genie’s AI service is busy or not responding right now. Please try again in a minute.",
+};
+function minimise(notice, speak){
+  S.mode = "minimised"; $("cap").innerHTML = "";
+  flip(() => layout("voice", true), 440);
+  pose(notice ? "sorry" : "small");
+  gbtn.setAttribute("aria-label", "Talk to Genie again");
+  $("bandtxt").textContent = "Tap here to type";
+  if (notice){
+    words(`<p class="vnote">${MIN_NOTES[notice]}</p>${notice === "replyFailed" ? `<button class="retry" type="button" id="retry">Try again</button>` : ""}`);
+    announce(MIN_NOTES[notice]);
+    const r = $("retry"); if (r) r.onclick = retry;
+    return;
+  }
+  if (speak){
+    pose("speaking");
+    words(`<p class="vstatus">Genie is speaking · tap Genie to talk</p>`);
+    announce("Genie replied.");
+    later(2600, () => { pose("small"); idleWords(); });
+  } else { idleWords(); announce("Genie replied. Tap Genie to talk."); }
+}
+function idleWords(){ words(`<p class="vstatus">Tap Genie to talk ${icon("i-arrow")}</p>`); }
+function retry(){ const t = S.failTurn; if (!t) return; S.retrying = true; runTurn(t, false); }
+
+/* any voice state -> text: the genie sinks, the lid closes, the mic comes back */
+function toText(prefill, notice){
+  newToken();
+  pose("closed");
+  const go = () => {
+    layout("text"); S.mode = "text"; $("cap").innerHTML = "";
+    const f = $("field"); if (prefill) f.value = prefill;
+    if (!rm()){ $("mic").classList.remove("pop"); void $("mic").offsetWidth; $("mic").classList.add("pop"); }
+    if (S.busy) setTextBusy(); else setTextIdle(notice || null);
+    if (!FRAME) f.focus({preventScroll:true});
+    if (!S.busy && !notice) announce(prefill ? `Back to typing. Your words are in the box, not sent.` : "Back to typing.");
+  };
+  if (rm()) go(); else later(240, go);
+}
+function beside(){
+  if (S.mode === "text") return;
+  if (S.mode === "listening" || S.mode === "waking") return toText(S.heard);
+  if (S.mode === "hold") return toText(TURNS[S.next].words);
+  return toText("");
+}
+
+/* ============================================================ wiring */
+$("mic").addEventListener("click", micTap);
+gbtn.addEventListener("click", genieTap);
+$("band").addEventListener("click", beside);
+$("lang").addEventListener("click", () => { S.lang = S.lang === "en" ? "hi" : "en"; $("lang").textContent = S.lang === "hi" ? "हिं" : "EN";
+  $("lang").setAttribute("aria-label", `Voice language: ${S.lang === "hi" ? "Hindi" : "English"}. Switch`); });
+$("composer").addEventListener("submit", e => { e.preventDefault(); const f = $("field"); const v = f.value.trim(); if (!v || S.busy) return;
+  f.value = ""; cannedReply(v, "This demo only answers its sample turns. Tap the mic to hear the next one.", "en"); });
+$("trayfold").addEventListener("click", () => { const b = [...document.querySelectorAll(".log .bill")].pop(); if (b) b.scrollIntoView({block:"start", behavior: rm() ? "auto" : "smooth"}); });
+
+/* controls inside results keep their own job (G2) */
+document.addEventListener("click", e => {
+  const add = e.target.closest("[data-add]");
+  if (add){ addToTray(add.dataset.add, add); return; }
+  const yes = e.target.closest(".yes[data-turn]");
+  if (yes && !yes.disabled){ const t = TURNS[turnIndex(yes.dataset.turn)]; S.next = turnIndex(t.id); runTurn(t, false); return; }
+  const act = e.target.closest("[data-act]");
+  if (act && act.dataset.act === "billno"){ cannedReply("No, change something", "Theek hai, kuch order nahi hua. Kya badalna hai?", "hi-Latn"); return; }
+  if (act && act.dataset.act === "cancel"){ S.order.cancelled = true; document.querySelectorAll("[data-track]").forEach(el => el.innerHTML = trackInner());
+    cannedReply("Cancel order", "Order cancel ho gaya. Kuch pay nahi karna.", "hi-Latn"); }
+});
+function addToTray(id, btn){
+  const d = DISH[id]; const tile = btn.closest(".tile"); const msg = tile && tile.querySelector(".tmsg");
+  if (S.tray && S.tray.rid !== d.rid){
+    const other = DISH[Object.keys(S.tray.items)[0]].rest;
+    if (msg) msg.textContent = `Your tray has dishes from ${other}. One restaurant per order.`;
+    return;
+  }
+  if (S.tray && S.tray.items[id]) return;
+  if (!S.tray) S.tray = {rid:d.rid, items:{}};
+  S.tray.items[id] = 1;
+  document.querySelectorAll(`[data-add="${id}"]`).forEach(b => { b.outerHTML = addBtn(id, true); });
+  renderTray(); announce(`${fullName(d)} added to your tray.`);
+}
+
+/* G1: a tap on empty space or plain text goes back to typing; G2: scroll, drag and selection are not taps */
+let down = null;
+document.addEventListener("pointerdown", e => { down = {x:e.clientX, y:e.clientY}; }, true);
+document.addEventListener("click", e => {
+  if (S.mode === "text") return;
+  if (e.target.closest("button, a, input, select, textarea, label, summary, [role=button], .demo-bar")) return;
+  if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) return;
+  if (String(getSelection()).length) return;
+  beside();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && S.mode !== "text"){ e.preventDefault(); beside(); return; }
+  if (S.mode === "minimised" && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest("input, select, textarea")){
+    e.preventDefault(); toText(e.key);
+  }
+});
+/* page hidden (tab switch, phone lock): the mic stops, nothing is sent, back to typing with the words kept */
+document.addEventListener("visibilitychange", () => { if (!FRAME && document.hidden && (S.mode === "listening" || S.mode === "waking" || S.mode === "hold")) beside(); });
+
+/* demo controls */
+const exsel = $("exsel");
+EXAMPLES.forEach((x, i) => exsel.insertAdjacentHTML("beforeend", `<option value="${i}">${x.label}</option>`));
+exsel.addEventListener("change", () => reset(+exsel.value));
+$("rmchk").addEventListener("change", e => html.classList.toggle("rm", e.target.checked));
+function reset(exIdx){
+  newToken(); cancelRequest();
+  const ex = EXAMPLES[exIdx]; const first = TURNS[turnIndex(ex.first)];
+  S.busy = false; S.tray = null; S.billPending = null; S.order = null; S.failTurn = null;
+  logEl().innerHTML = ""; applyProfile(first.who); greet();
+  (ex.pre || []).forEach(id => replay(TURNS[turnIndex(id)]));
+  if (!(ex.pre || []).length) renderBoard(null);
+  renderTray();
+  S.next = turnIndex(ex.first); S.lang = first.lang;
+  $("lang").textContent = S.lang === "hi" ? "हिं" : "EN";
+  $("lang").setAttribute("aria-label", `Voice language: ${S.lang === "hi" ? "Hindi" : "English"}. Switch`);
+  layout("text"); S.mode = "text"; pose("closed"); setTextIdle(null); $("field").value = "";
+  exsel.value = String(exIdx);
+}
+function fitChrome(){ html.style.setProperty("--chrome", $("demobar").offsetHeight + "px"); }
+addEventListener("resize", fitChrome); fitChrome();
+if (FRAME) document.fonts.ready.then(() => frameSetup(FRAME)); else reset(0);
+
+/* ============================================================
+   Still frames for genie-screens.html. Same UI, frozen in one state.
+   ============================================================ */
+function T(id){ return TURNS[turnIndex(id)]; }
+function lastGenie(){ return [...document.querySelectorAll(".log .g")].pop(); }
+function listenStill(t, n){
+  prepareTurn(t); S.lang = t.lang; $("lang").textContent = S.lang === "hi" ? "हिं" : "EN";
+  layout("voice", false); pose("listening"); setVoice("listening");
+  const w = t.words.split(" "); n = n || w.length; S.heard = w.slice(0, n).join(" ");
+  const settled = w.slice(0, Math.max(0, n - 2)), soft = w.slice(Math.max(0, n - 2), n);
+  $("cap").innerHTML = `<p class="caption" lang="${t.wlang}">${esc(settled.join(" "))} <span class="soft">${esc(soft.join(" "))}</span></p>`;
+  toBottom();
+}
+function thinkingStill(t, rows){
+  prepareTurn(t); addUser(t.words, t.wlang, true, t.time); S.busy = true;
+  S.mode = "thinking"; layout("voice", false); setVoice("thinking");
+  const g = addGenie(t.time);
+  if (rows) g.insertAdjacentHTML("beforeend", `<ol class="console" aria-label="What Genie did">${t.trace.slice(0, rows).map(traceRow).join("")}</ol>`);
+  toBottom(); return g;
+}
+function minStill(notice, speaking){ minimise(notice, speaking); newToken(); }
+function morphStill(step){
+  const m = $("mic").getBoundingClientRect();
+  layout("voice", false); setVoice("waking");
+  const f = fig.getBoundingClientRect(); const s = f.width / 200;
+  const r = Math.min(1, m.width / (84 * s));
+  const dx = (m.left + m.width / 2) - (f.left + f.width / 2), dy = (m.top + m.height / 2) - f.bottom + 44 * s * r;
+  const k = [0, .45, .85][step];
+  fig.style.transform = `translate(${dx * (1 - k)}px,${dy * (1 - k)}px) scale(${r + (1 - r) * k})`;
+  pose(["closed", "rise", "rise2"][step]);
+}
+function photoBoard(){
+  const d = DISH.D1702;
+  const plain = tileHTML("D1702", 1, ["peanut"]);
+  const photo = plain.replace('<article class="tile" data-dish="D1702">', `<article class="tile" data-dish="D1702">
+      <figure class="t-photo"><div class="slot" role="img" aria-label="Representative photo of pav bhaji"><span>Photo slot · 16:9</span><small>Only a licensed photo, approved by the owner. Nothing is downloaded yet.</small></div>
+      <figcaption>Representative photo · Credit: photographer, licence</figcaption></figure>`);
+  $("boardin").innerHTML = `<section class="bhead"><p class="eyebrow">Optional extra · off by default</p><h2 class="cond">Pav Bhaji, with and without a photo</h2>
+    <p class="sub">Left: photo variant. Right: the default name-only tile. The photo never signals diet; the veg mark and allergen words stay in the body.</p>
+    <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,320px))">${photo}${plain}</div></section>`;
+}
+function frameSetup(F){
+  html.classList.add("rm", "frame");
+  fitChrome();
+  /* scroll only this frame's own page or log, never the page that embeds it */
+  const at = (sel) => { const el = [...document.querySelectorAll(sel)].pop(); if (!el) return;
+    if (phone()) scrollTo({top: el.getBoundingClientRect().top + scrollY - $("me").closest("header").offsetHeight - 12});
+    else { const l = logEl(); l.scrollTop += el.getBoundingClientRect().top - l.getBoundingClientRect().top - 12; } };
+  switch (F){
+    case "F1": reset(0); replay(T("t1")); S.next = 1; at(phone() ? ".log .tiles" : ".log .g"); break;
+    case "F2": reset(0); replay(T("t1")); photoBoard(); break;
+    case "F3a": reset(0); morphStill(0); break;
+    case "F3b": reset(0); morphStill(1); break;
+    case "F3c": reset(0); morphStill(2); break;
+    case "F3d": reset(0); listenStill(T("t1"), 2); break;
+    case "F4": reset(0); listenStill(T("t1")); break;
+    case "F5": reset(0); thinkingStill(T("t1"), 1); break;
+    case "F6": reset(0); replay(T("t1")); S.next = 1; minStill(null, false); at(".log .g"); break;
+    case "F7": reset(3); prepareTurn(T("t5")); replay(T("t5")); minStill(null, true); at(".log .u"); break;
+    case "F8a": reset(1); replay(T("t2")); minStill(null, false); at(phone() ? ".log .bill" : ".log .g"); break;
+    case "F8b": reset(1); replay(T("t2")); prepareTurn(T("t3")); layout("voice", false); holdYes(T("t3")); newToken(); if (phone()) showBillAboveDock(); break;
+    case "F9": reset(4); replay(T("t6")); replay(T("t7")); listenStill(T("t8")); break;
+    case "F9b": { reset(4); replay(T("t6")); replay(T("t7"));
+      addUser("yes 999", "en", true, "1:07 pm");
+      const g = addGenie("1:07 pm");
+      g.insertAdjacentHTML("beforeend", `<ol class="console" aria-label="What Genie did">${traceRow(["block","Not placed: the amount did not match","You said ₹999. The total is ₹2,424.","place_order confirm_total_inr 999 → SECOND_CONFIRMATION_MISMATCH","0.3 s"])}</ol>
+        <p class="g-say">The total is ₹2,424, not ₹999. Nothing was ordered. Say 'yes, 2424' to confirm.</p>`);
+      minStill(null, false); at(".log .u"); break; }
+    case "F10": reset(5); replay(T("t9")); minStill(null, false); at(phone() ? ".log .g" : ".log .g"); break;
+    case "F11a": reset(2); S.order.placedAt = Date.now() - 90000; document.querySelectorAll("[data-track]").forEach(el => el.innerHTML = trackInner()); listenStill(T("t4")); break;
+    case "F11b": reset(2); prepareTurn(T("t4")); replay(T("t4")); minStill(null, false); at(".log .u"); break;
+    case "F12": reset(6); replay(T("t10")); minStill(null, false); at(".log .g"); break;
+    case "F13a": reset(0); note("micBlocked"); break;
+    case "F13b": reset(0); layout("voice", true); minStill("notCaught"); break;
+    case "F13c": reset(0); layout("voice", true); minStill("voiceFailed"); break;
+    case "F13d": { reset(0); addUser(T("t1").words, "hi-Latn", true, "12:40 pm"); const g = addGenie("12:40 pm");
+      g.insertAdjacentHTML("beforeend", `<p class="g-say err">Genie's AI service is busy or not responding right now. Please try again in a minute.</p>`);
+      S.failTurn = T("t1"); layout("voice", true); minStill("replyFailed"); toBottom(); break; }
+    case "F14a": reset(0); listenStill(T("t1"), 4); break;
+    case "F14b": reset(0); listenStill(T("t1"), 4); $("band").classList.add("tapped"); break;
+    case "F14c": reset(0); $("field").value = "kuch spicy veg khana"; note(null); break;
+    case "F15a": reset(0); layout("voice", false); pose("rise2"); setVoice("waking"); break;
+    case "F15b": reset(0); listenStill(T("t1")); break;
+    case "F15c": reset(1); replay(T("t2")); prepareTurn(T("t3")); layout("voice", false); holdYes(T("t3")); newToken(); break;
+    case "F15d": reset(0); thinkingStill(T("t1"), 1); break;
+    case "F15e": reset(0); layout("voice", true); minStill(null, false); break;
+    case "F15f": reset(0); layout("voice", true); minStill(null, true); break;
+    case "F15g": reset(0); layout("voice", true); minStill("notCaught"); break;
+    case "F16": { reset(0); addUser("kuch spicy veg khana 300 ke andar peanut nahi", "hi-Latn", true, "12:40 pm");
+      const g = addGenie("12:40 pm"); g.insertAdjacentHTML("beforeend", `<ol class="console" aria-label="What Genie did">${traceRow(T("t1").trace[0])}</ol>`);
+      S.busy = true; setTextBusy(); $("field").value = ""; toBottom(); break; }
+  }
+  newToken();
+}
+</script>
+</body>
+</html>

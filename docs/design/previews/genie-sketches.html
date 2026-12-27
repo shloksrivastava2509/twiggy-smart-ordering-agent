@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Twiggy · Genie: three sketches (design preview)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..100,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#0B0B0A;--surface:#151513;--surface-2:#20201D;--line:#34342F;--text:#F4F3EE;--muted:#A6A59C;--lime:#C8F03C;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 "Anek Devanagari",system-ui,sans-serif}
+.wrap{max-width:1400px;margin:0 auto;padding:32px 24px 80px}
+h1{font-stretch:75%;font-weight:800;text-transform:uppercase;font-size:clamp(40px,6vw,64px);line-height:.95;margin:0 0 8px}
+h2{font-stretch:75%;font-weight:800;text-transform:uppercase;font-size:32px;line-height:1;margin:0}
+p{margin:0;max-width:72ch}
+.muted{color:var(--muted)}
+.mono{font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:20px;margin:28px 0 40px}
+.opt{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.opt.pick{border:2px solid var(--lime)}
+.badge{align-self:flex-start;background:var(--lime);color:#0B0B0A;font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:4px}
+.sizes{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.sizes figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sizes figcaption{font:500 11px/1.3 var(--mono);letter-spacing:.06em;color:var(--muted)}
+ul{margin:0;padding-left:18px}
+.verdict{font-weight:600}
+.sil{background:#F4F3EE;border-radius:16px;padding:20px;display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end;color:#0B0B0A}
+.sil svg{filter:brightness(0)}
+.sil figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:500 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.poses{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.poses figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:500 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+section{margin-top:36px;display:flex;flex-direction:column;gap:14px}
+a{color:inherit}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+  <clipPath id="lip"><rect x="-60" y="-60" width="320" height="204"/></clipPath>
+  <!-- shared vessel: an Indian handi. Round belly, narrow neck, flared rim, one turned band, a shaded side. -->
+  <g id="handi">
+    <path fill="#F4F3EE" d="M78 147C78 152 71 155 66 160C57 169 59 186 71 193C78 197 88 198 100 198C112 198 122 197 129 193C141 186 143 169 134 160C129 155 122 152 122 147Z"/>
+    <path fill="#A6A59C" d="M134 160C143 169 141 186 129 193C122 197 112 198 100 198C115 195 127 187 130 174C131 168 133 163 134 160Z"/>
+    <path fill="none" stroke="#0B0B0A" stroke-width="2.5" d="M61 170C80 177 120 177 139 170"/>
+    <rect fill="#F4F3EE" x="67" y="139" width="66" height="10" rx="5"/>
+  </g>
+  <g id="lid" fill="#C8F03C"><path d="M72 139C73 130 86 125 100 125C114 125 127 130 128 139Z"/><circle cx="100" cy="120" r="5.5"/></g>
+
+  <!-- ===== A · Folded arms (chosen) ===== -->
+  <path id="a-body" fill="#C8F03C" d="M100 62C119 62 133 68 133 81C133 95 121 101 111 107C103 112 95 115 96 120C97 125 108 127 107 133C106 138 104 140 104 146L96 146C96 141 98 138 97 135C96 131 85 128 83 121C81 114 87 110 89 107C79 101 67 95 67 81C67 68 81 62 100 62Z"/>
+  <path id="a-wisp" fill="#C8F03C" d="M90 129C84 134 74 134 71 127C68 120 74 113 81 115C77 117 76 122 78 125C80 129 86 129 90 126Z"/>
+  <g id="a-headbase"><circle cx="100" cy="42" r="22" fill="#C8F03C"/>
+    <path fill="#C8F03C" d="M96 22C93 12 99 3 110 2C121 1 129 8 128 17C127 24 120 27 115 23C120 22 122 18 120 14C118 9 110 9 107 14C105 17 104 20 104 22Z"/>
+    <rect x="94" y="18" width="12" height="4.5" rx="2.25" fill="#0B0B0A"/></g>
+  <g id="a-eyes" fill="#0B0B0A"><ellipse cx="92" cy="42" rx="3.6" ry="4.8"/><ellipse cx="108" cy="42" rx="3.6" ry="4.8"/></g>
+  <rect id="a-brow-l" x="87" y="31.5" width="10" height="3.4" rx="1.7" fill="#0B0B0A"/>
+  <rect id="a-brow-r" x="103" y="31.5" width="10" height="3.4" rx="1.7" fill="#0B0B0A"/>
+  <path id="a-mouth" fill="#0B0B0A" d="M93 50H107C107 54.5 104 57 100 57C96 57 93 54.5 93 50Z"/>
+  <rect id="a-up-l" x="69.5" y="69" width="13" height="27" rx="6.5" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/>
+  <rect id="a-fo-l" x="70" y="85" width="12" height="32" rx="6" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/>
+  <rect id="a-up-r" x="117.5" y="69" width="13" height="27" rx="6.5" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/>
+  <rect id="a-fo-r" x="118" y="85" width="12" height="32" rx="6" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/>
+
+  <!-- A, folded arms: the idle and small pose -->
+  <symbol id="A-folded" viewBox="0 0 200 200">
+    <g clip-path="url(#lip)">
+      <use href="#a-body"/><use href="#a-wisp"/>
+      <use href="#a-headbase"/><use href="#a-eyes"/>
+      <use href="#a-brow-l" transform="rotate(-8 92 33)"/><use href="#a-brow-r" transform="rotate(8 108 33)"/>
+      <use href="#a-mouth"/>
+      <g transform="rotate(-14 76 74)"><use href="#a-up-l"/><use href="#a-fo-l" transform="rotate(-68 76 91)"/></g>
+      <g transform="rotate(14 124 74)"><use href="#a-up-r"/><use href="#a-fo-r" transform="rotate(84 124 91)"/></g>
+    </g>
+    <use href="#handi"/>
+  </symbol>
+  <!-- A, listening: leans in, hand cupped at the ear, other hand on the hip -->
+  <symbol id="A-listen" viewBox="0 0 200 200">
+    <g clip-path="url(#lip)"><g transform="rotate(-7 100 146)">
+      <use href="#a-body"/><use href="#a-wisp"/>
+      <g transform="rotate(-10 100 64)"><use href="#a-headbase"/><use href="#a-eyes" transform="translate(-3 0)"/>
+        <use href="#a-brow-l" transform="translate(0 -2) rotate(-14 92 33)"/><use href="#a-brow-r" transform="rotate(4 108 33)"/>
+        <use href="#a-mouth" transform="translate(100 50) scale(.6 .55) translate(-100 -50)"/></g>
+      <g transform="rotate(120 76 74)"><use href="#a-up-l"/><use href="#a-fo-l" transform="rotate(86 76 91)"/></g>
+      <g transform="rotate(-38 124 74)"><use href="#a-up-r"/><use href="#a-fo-r" transform="rotate(92 124 91)"/></g>
+    </g></g>
+    <use href="#handi"/>
+  </symbol>
+  <!-- A, thinking: hand at the chin, other arm across, eyes up, one brow raised -->
+  <symbol id="A-think" viewBox="0 0 200 200">
+    <g clip-path="url(#lip)"><g transform="rotate(4 100 146)">
+      <use href="#a-body"/><use href="#a-wisp"/>
+      <g transform="rotate(7 100 64)"><use href="#a-headbase"/><use href="#a-eyes" transform="translate(3 -4)"/>
+        <use href="#a-brow-l" transform="translate(0 1)"/><use href="#a-brow-r" transform="translate(0 -4) rotate(-10 108 33)"/>
+        <use href="#a-mouth" transform="translate(100 50) scale(.45 .4) translate(-100 -50)"/></g>
+      <g transform="rotate(-12 76 74)"><use href="#a-up-l"/><use href="#a-fo-l" transform="rotate(-74 76 91)"/></g>
+      <g transform="rotate(20 124 74)"><use href="#a-up-r"/><use href="#a-fo-r" transform="rotate(132 124 91)"/></g>
+    </g></g>
+    <g fill="#F4F3EE"><circle cx="156" cy="18" r="4.5"/><circle cx="146.5" cy="34.5" r="4.5"/><circle cx="165.5" cy="34.5" r="4.5"/></g>
+    <use href="#handi"/>
+  </symbol>
+  <!-- A, sorry -->
+  <symbol id="A-sorry" viewBox="0 0 200 200">
+    <g clip-path="url(#lip)"><g transform="translate(0 12)">
+      <use href="#a-body"/><use href="#a-wisp"/>
+      <g transform="rotate(9 100 64)"><use href="#a-headbase"/><use href="#a-eyes" transform="translate(0 3)"/>
+        <use href="#a-brow-l" transform="translate(0 1) rotate(-16 92 33)"/><use href="#a-brow-r" transform="translate(0 1) rotate(16 108 33)"/>
+        <use href="#a-mouth" transform="translate(100 53) scale(.6 -.5) translate(-100 -50)"/></g>
+      <g transform="rotate(8 76 74)"><use href="#a-up-l"/><use href="#a-fo-l" transform="rotate(-55 76 91)"/></g>
+      <g transform="rotate(-8 124 74)"><use href="#a-up-r"/><use href="#a-fo-r" transform="rotate(55 124 91)"/></g>
+    </g></g>
+    <use href="#handi"/>
+  </symbol>
+  <symbol id="A-closed" viewBox="0 0 200 200"><use href="#handi"/><use href="#lid"/></symbol>
+
+  <!-- ===== B · Wisp: the whole body is one flame of smoke ===== -->
+  <symbol id="B" viewBox="0 0 200 200">
+    <g clip-path="url(#lip)">
+      <path fill="#C8F03C" d="M100 18C124 18 138 36 136 58C134 80 118 92 112 106C106 120 118 128 110 138C106 144 100 146 98 146L94 146C99 140 101 134 96 128C89 120 72 104 66 84C59 61 76 18 100 18Z"/>
+      <circle cx="62" cy="84" r="8" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/>
+      <circle cx="138" cy="84" r="8" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke"/>
+      <g fill="#0B0B0A"><ellipse cx="91" cy="52" rx="4" ry="5.4"/><ellipse cx="109" cy="52" rx="4" ry="5.4"/><path d="M92 63H108C108 68 104 71 100 71C96 71 92 68 92 63Z"/></g>
+    </g>
+    <use href="#handi"/>
+  </symbol>
+
+  <!-- ===== C · Twig topknot kept, arms open, column of smoke ===== -->
+  <symbol id="C" viewBox="0 0 200 200">
+    <g clip-path="url(#lip)">
+      <g fill="#C8F03C"><circle cx="100" cy="132" r="7"/><circle cx="100" cy="120" r="9"/></g>
+      <path fill="#C8F03C" d="M100 66C118 66 130 74 130 88C130 102 116 110 100 110C84 110 70 102 70 88C70 74 82 66 100 66Z"/>
+      <rect x="69" y="52" width="13" height="36" rx="6.5" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke" transform="rotate(-140 76 80)"/>
+      <rect x="118" y="52" width="13" height="36" rx="6.5" fill="#C8F03C" stroke="#0B0B0A" stroke-width="3" paint-order="stroke" transform="rotate(140 124 80)"/>
+      <circle cx="100" cy="46" r="22" fill="#C8F03C"/>
+      <path fill="#C8F03C" d="M97 27C96 18 92 12 86 9C91 8 96 11 99 15C101 9 106 5 113 5C108 9 104 15 103 27Z"/>
+      <g fill="#0B0B0A"><ellipse cx="92" cy="45" rx="3.6" ry="4.8"/><ellipse cx="108" cy="45" rx="3.6" ry="4.8"/><path d="M93 54H107C107 58.5 104 61 100 61C96 61 93 58.5 93 54Z"/></g>
+    </g>
+    <use href="#handi"/>
+  </symbol>
+</defs>
+</svg>
+
+<div class="wrap">
+  <p class="mono">Genie character · round 2 · for the owner</p>
+  <h1>Three sketches, one pick</h1>
+  <p class="muted">The owner said the first genie read as a sprout in a plant pot. All three sketches below share a new vessel: an Indian handi with a round belly, narrow neck, flared rim, a turned band and a shaded side, so it reads as steel, not as a flowerpot. They differ in the figure. Each is shown at 200, 80 and 40 px.</p>
+
+  <div class="opts">
+    <article class="opt pick" aria-labelledby="ha">
+      <span class="badge">Picked</span>
+      <h2 id="ha">A · Folded arms</h2>
+      <div class="sizes">
+        <figure><svg width="200" height="200" role="img" aria-label="Sketch A at 200 pixels"><use href="#A-folded"/></svg><figcaption>200</figcaption></figure>
+        <figure><svg width="80" height="80" role="img" aria-label="Sketch A at 80 pixels"><use href="#A-folded"/></svg><figcaption>80</figcaption></figure>
+        <figure><svg width="40" height="40" role="img" aria-label="Sketch A at 40 pixels"><use href="#A-folded"/></svg><figcaption>40</figcaption></figure>
+      </div>
+      <ul>
+        <li>Broad shoulders narrowing into an S-shaped tail that curls out of the handi, with one puff of smoke.</li>
+        <li>Arms folded across the chest: the pose people already know as “genie”.</li>
+        <li>A topknot tied with a dark band, curling like a lock of hair, not a leaf.</li>
+        <li>Brows give it expressions: raised to listen, one up to think, sad when sorry.</li>
+      </ul>
+      <p class="verdict">Reads as a genie at every size; the folded arms survive at 40 px.</p>
+    </article>
+    <article class="opt" aria-labelledby="hb">
+      <h2 id="hb">B · Wisp</h2>
+      <div class="sizes">
+        <figure><svg width="200" height="200" role="img" aria-label="Sketch B at 200 pixels"><use href="#B"/></svg><figcaption>200</figcaption></figure>
+        <figure><svg width="80" height="80" role="img" aria-label="Sketch B at 80 pixels"><use href="#B"/></svg><figcaption>80</figcaption></figure>
+        <figure><svg width="40" height="40" role="img" aria-label="Sketch B at 40 pixels"><use href="#B"/></svg><figcaption>40</figcaption></figure>
+      </div>
+      <ul>
+        <li>The whole body is one flame of smoke, head and tail in a single shape.</li>
+        <li>Very simple and readable small.</li>
+      </ul>
+      <p class="verdict">Reads as a ghost or a flame. No arms to pose, so listening and thinking look alike.</p>
+    </article>
+    <article class="opt" aria-labelledby="hc">
+      <h2 id="hc">C · Twig and open arms</h2>
+      <div class="sizes">
+        <figure><svg width="200" height="200" role="img" aria-label="Sketch C at 200 pixels"><use href="#C"/></svg><figcaption>200</figcaption></figure>
+        <figure><svg width="80" height="80" role="img" aria-label="Sketch C at 80 pixels"><use href="#C"/></svg><figcaption>80</figcaption></figure>
+        <figure><svg width="40" height="40" role="img" aria-label="Sketch C at 40 pixels"><use href="#C"/></svg><figcaption>40</figcaption></figure>
+      </div>
+      <ul>
+        <li>Keeps the twig topknot from the Twiggy mark; arms up in a “ta-da”; smoke as stacked puffs.</li>
+      </ul>
+      <p class="verdict">The twig still reads as a sprout, and the puffs read as a snowman. Rejected.</p>
+    </article>
+  </div>
+
+  <section aria-labelledby="hp">
+    <h2 id="hp">A in its main poses</h2>
+    <div class="poses">
+      <figure><svg width="140" height="140" role="img" aria-label="Lid closed"><use href="#A-closed"/></svg>closed (the mic)</figure>
+      <figure><svg width="140" height="140" role="img" aria-label="Listening"><use href="#A-listen"/></svg>listening</figure>
+      <figure><svg width="140" height="140" role="img" aria-label="Thinking"><use href="#A-think"/></svg>thinking</figure>
+      <figure><svg width="140" height="140" role="img" aria-label="Small, idle"><use href="#A-folded"/></svg>small · idle</figure>
+      <figure><svg width="140" height="140" role="img" aria-label="Sorry"><use href="#A-sorry"/></svg>sorry</figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="hs">
+    <h2 id="hs">Silhouettes: listening and thinking must differ</h2>
+    <p class="muted">Filled black, the face gone. Listening is wide, one arm up beside the head and a hand on the hip. Thinking is narrow, both arms in front, with the dots above.</p>
+    <div class="sil">
+      <figure><svg width="120" height="120" aria-hidden="true"><use href="#A-listen"/></svg>listening</figure>
+      <figure><svg width="120" height="120" aria-hidden="true"><use href="#A-think"/></svg>thinking</figure>
+      <figure><svg width="120" height="120" aria-hidden="true"><use href="#A-folded"/></svg>idle</figure>
+      <figure><svg width="120" height="120" aria-hidden="true"><use href="#A-sorry"/></svg>sorry</figure>
+      <figure><svg width="40" height="40" aria-hidden="true"><use href="#A-listen"/></svg>40</figure>
+      <figure><svg width="40" height="40" aria-hidden="true"><use href="#A-think"/></svg>40</figure>
+    </div>
+  </section>
+  <p style="margin-top:28px"><a href="genie-demo.html">Try the demo with A →</a> · <a href="index.html">All previews</a></p>
+</div>
+</body>
+</html>
