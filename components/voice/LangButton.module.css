@@ -1,0 +1,24 @@
+/* The voice language switch in the composer, values from genie-demo (.lang). */
+
+.lang {
+  flex: none;
+  min-width: 52px;
+  min-height: 44px;
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+.word {
+  display: block;
+  text-box: trim-both cap alphabetic;
+}
+
+@media (hover: hover) {
+  .lang:hover {
+    background: var(--surface-2);
+  }
+}

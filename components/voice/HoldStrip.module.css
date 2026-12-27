@@ -1,0 +1,60 @@
+/* The yes hold (specs/genie-voice.md 4 to 6), values from genie-demo (.hold, .holdbar, .holdbtns). */
+
+.strip {
+  grid-area: cap;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s4);
+  background: var(--surface-2);
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r-lg);
+}
+
+.line {
+  font-size: 18px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.count {
+  display: inline-block;
+  min-width: 1ch;
+  font-weight: 700;
+}
+
+.track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.bar {
+  height: 100%;
+  background: var(--lime);
+  transform-origin: left;
+  animation: drain 3s linear both;
+}
+
+@keyframes drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+}
+
+@media (max-width: 900px) {
+  .line {
+    font-size: 17px;
+  }
+}

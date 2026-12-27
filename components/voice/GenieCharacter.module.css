@@ -1,0 +1,359 @@
+/* Genie's rig and poses (specs/genie-voice.md 3 and 6; values from previews/genie-demo.html).
+   Every part keeps its shape; a pose is transforms on the parts, and only transform and
+   opacity ever move. Pivots are in the 200 × 200 view box (transform-box: view-box).
+   The global reduced-motion rule (app/globals.css) turns off every transition and loop
+   here; GenieStage then cross-fades each pose change in 100ms. */
+
+.rig {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.rig * {
+  transform-box: view-box;
+}
+
+/* ---- Colours: tokens only ---- */
+
+.lime {
+  fill: var(--lime);
+}
+
+.ink {
+  fill: var(--ink);
+}
+
+.text {
+  fill: var(--text);
+}
+
+.shade {
+  fill: var(--muted);
+}
+
+.band {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+/* An ink outline under the fill, so lime is never a thin line and the arms read against the body. */
+.limb {
+  fill: var(--lime);
+  stroke: var(--ink);
+  stroke-width: 3;
+  paint-order: stroke;
+}
+
+/* ---- Parts: pivots and how each one moves between poses ---- */
+
+.genie {
+  transform-origin: 100px 146px;
+  transition:
+    transform 0.42s var(--spring),
+    opacity 0.18s linear;
+}
+
+.float {
+  transform-origin: 100px 146px;
+}
+
+.head {
+  transform-origin: 100px 64px;
+  transition: transform 0.38s var(--settle);
+}
+
+.topknot {
+  transform-origin: 100px 20px;
+  transition: transform 0.38s var(--settle);
+}
+
+.brow {
+  transition: transform 0.25s var(--settle);
+}
+
+.browL {
+  transform-origin: 92px 33px;
+  transform: rotate(-8deg);
+}
+
+.browR {
+  transform-origin: 108px 33px;
+  transform: rotate(8deg);
+}
+
+.eyes {
+  transition: transform 0.25s var(--settle);
+}
+
+.mouthPose {
+  transform-origin: 100px 50px;
+  transition: transform 0.25s var(--settle);
+}
+
+.mouth {
+  transform-origin: 100px 50px;
+}
+
+.arm,
+.fore {
+  transition: transform 0.38s var(--settle);
+}
+
+.armL {
+  transform-origin: 76px 74px;
+}
+
+.foreL {
+  transform-origin: 76px 91px;
+}
+
+.armR {
+  transform-origin: 124px 74px;
+}
+
+.foreR {
+  transform-origin: 124px 91px;
+}
+
+.lid {
+  transform-origin: 100px 139px;
+  transition:
+    transform 0.4s var(--settle),
+    opacity 0.3s linear;
+}
+
+/* The lid is on only while closed and while it lifts; after that it has gone. */
+.rig:not([data-pose="closed"], [data-pose="rise"]) .lid {
+  opacity: 0;
+  transform: translate(-40px, -50px) rotate(-34deg);
+}
+
+.dots {
+  opacity: 0;
+  transition: opacity 0.2s linear;
+}
+
+.spin {
+  transform-origin: 156px 29px;
+}
+
+/* ---- Poses ---- */
+
+/* closed: the mic. The genie is down in the handi, the lid on. */
+.rig[data-pose="closed"] .genie {
+  transform: translate(0, 40px) scale(0.4);
+  opacity: 0;
+}
+
+/* rise: the lid lifts and the genie starts to come out. */
+.rig[data-pose="rise"] .genie {
+  transform: translate(0, 40px) scale(0.55);
+}
+.rig[data-pose="rise"] .mouthPose {
+  transform: scale(0.6, 0.5);
+}
+.rig[data-pose="rise"] .armL {
+  transform: rotate(10deg);
+}
+.rig[data-pose="rise"] .armR {
+  transform: rotate(-10deg);
+}
+.rig[data-pose="rise"] .lid {
+  transform: translate(-10px, -26px) rotate(-18deg);
+}
+
+/* rise2: nearly out, arms opening. */
+.rig[data-pose="rise2"] .genie {
+  transform: translate(0, 14px) scale(0.85);
+}
+.rig[data-pose="rise2"] .eyes {
+  transform: translate(0, -2px);
+}
+.rig[data-pose="rise2"] .mouthPose {
+  transform: scale(0.7, 0.6);
+}
+.rig[data-pose="rise2"] .armL {
+  transform: rotate(40deg);
+}
+.rig[data-pose="rise2"] .foreL {
+  transform: rotate(-20deg);
+}
+.rig[data-pose="rise2"] .armR {
+  transform: rotate(-40deg);
+}
+.rig[data-pose="rise2"] .foreR {
+  transform: rotate(20deg);
+}
+
+/* listening and hold: leaning in, a hand to the ear, the other on the hip. Hold looks down at the strip. */
+.rig:is([data-pose="listening"], [data-pose="hold"]) .genie {
+  transform: rotate(-7deg);
+}
+.rig:is([data-pose="listening"], [data-pose="hold"]) .head {
+  transform: rotate(-10deg);
+}
+.rig:is([data-pose="listening"], [data-pose="hold"]) .browL {
+  transform: translate(0, -2px) rotate(-14deg);
+}
+.rig:is([data-pose="listening"], [data-pose="hold"]) .browR {
+  transform: rotate(4deg);
+}
+.rig[data-pose="listening"] .eyes {
+  transform: translate(-3px, 0);
+}
+.rig[data-pose="hold"] .eyes {
+  transform: translate(-3px, 3px);
+}
+.rig:is([data-pose="listening"], [data-pose="hold"]) .mouthPose {
+  transform: scale(0.6, 0.55);
+}
+.rig:is([data-pose="listening"], [data-pose="hold"]) .armL {
+  transform: rotate(120deg);
+}
+.rig:is([data-pose="listening"], [data-pose="hold"]) .foreL {
+  transform: rotate(86deg);
+}
+.rig:is([data-pose="listening"], [data-pose="hold"]) .armR {
+  transform: rotate(-38deg);
+}
+.rig:is([data-pose="listening"], [data-pose="hold"]) .foreR {
+  transform: rotate(92deg);
+}
+
+/* thinking: narrow, a hand at the chin, eyes up, dots turning. */
+.rig[data-pose="thinking"] .genie {
+  transform: rotate(4deg);
+}
+.rig[data-pose="thinking"] .head {
+  transform: rotate(7deg);
+}
+.rig[data-pose="thinking"] .browL {
+  transform: translate(0, 1px);
+}
+.rig[data-pose="thinking"] .browR {
+  transform: translate(0, -4px) rotate(-10deg);
+}
+.rig[data-pose="thinking"] .eyes {
+  transform: translate(3px, -4px);
+}
+.rig[data-pose="thinking"] .mouthPose {
+  transform: scale(0.45, 0.4);
+}
+.rig[data-pose="thinking"] .armL {
+  transform: rotate(-12deg);
+}
+.rig[data-pose="thinking"] .foreL {
+  transform: rotate(-74deg);
+}
+.rig[data-pose="thinking"] .armR {
+  transform: rotate(20deg);
+}
+.rig[data-pose="thinking"] .foreR {
+  transform: rotate(132deg);
+}
+.rig[data-pose="thinking"] .dots {
+  opacity: 1;
+}
+
+/* small and speaking: arms folded. Speaking opens the mouth. */
+.rig[data-pose="small"] .mouthPose {
+  transform: scale(0.85, 0.8);
+}
+.rig[data-pose="speaking"] .mouthPose {
+  transform: scale(0.75, 0.95);
+}
+.rig:is([data-pose="small"], [data-pose="speaking"]) .armL {
+  transform: rotate(-14deg);
+}
+.rig:is([data-pose="small"], [data-pose="speaking"]) .foreL {
+  transform: rotate(-68deg);
+}
+.rig:is([data-pose="small"], [data-pose="speaking"]) .armR {
+  transform: rotate(14deg);
+}
+.rig:is([data-pose="small"], [data-pose="speaking"]) .foreR {
+  transform: rotate(84deg);
+}
+
+/* sorry: head down, hands together, a small frown. */
+.rig[data-pose="sorry"] .genie {
+  transform: translate(0, 12px);
+}
+.rig[data-pose="sorry"] .head {
+  transform: rotate(9deg);
+}
+.rig[data-pose="sorry"] .topknot {
+  transform: rotate(25deg);
+}
+.rig[data-pose="sorry"] .browL {
+  transform: translate(0, 1px) rotate(-16deg);
+}
+.rig[data-pose="sorry"] .browR {
+  transform: translate(0, 1px) rotate(16deg);
+}
+.rig[data-pose="sorry"] .eyes {
+  transform: translate(0, 3px);
+}
+.rig[data-pose="sorry"] .mouthPose {
+  transform: translate(0, 3px) scale(0.6, -0.5);
+}
+.rig[data-pose="sorry"] .armL {
+  transform: rotate(8deg);
+}
+.rig[data-pose="sorry"] .foreL {
+  transform: rotate(-55deg);
+}
+.rig[data-pose="sorry"] .armR {
+  transform: rotate(-8deg);
+}
+.rig[data-pose="sorry"] .foreR {
+  transform: rotate(55deg);
+}
+
+/* ---- Loops, each under 2 s ---- */
+
+.rig[data-pose="listening"] .float {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.rig:is([data-pose="thinking"], [data-pose="small"], [data-pose="speaking"]) .float {
+  animation: bob 1.8s ease-in-out infinite;
+}
+
+.rig[data-pose="thinking"] .spin {
+  animation: spin 1.8s linear infinite;
+}
+
+.rig[data-pose="speaking"] .mouth {
+  animation: talk 0.36s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(1.035);
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes talk {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1.25);
+  }
+}

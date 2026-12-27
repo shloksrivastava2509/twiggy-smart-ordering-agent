@@ -1,0 +1,58 @@
+/* The mic (system.md 2.1 icon button: lime circle 60, 56 on phones; specs/genie-voice.md 4 busy mic). */
+
+.mic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+  touch-action: manipulation;
+}
+
+.icon {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.2;
+}
+
+@media (hover: hover) {
+  .mic:hover {
+    background: var(--lime-press);
+  }
+}
+
+/* Closed while Genie answers: focusable, explained by the note under the composer. */
+.mic[aria-disabled="true"] {
+  background: var(--surface-2);
+  color: var(--muted);
+  box-shadow: inset 0 0 0 var(--bw-strong) var(--line);
+  cursor: not-allowed;
+}
+
+/* Back from voice mode: the lid closes and the mic comes back. */
+.pop {
+  animation: micpop 0.2s var(--settle) both;
+}
+
+@keyframes micpop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (max-width: 900px) {
+  .mic {
+    width: 56px;
+    height: 56px;
+  }
+}
